@@ -1,6 +1,7 @@
 import { ClipboardList, Inbox, LayoutGrid, LogOut, MessageSquare, PlusCircle, User } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Avatar from './Avatar'
 import BottomNav from './BottomNav'
 import Logo from './Logo'
 import NavRail from './NavRail'
@@ -21,12 +22,12 @@ const STUDENT_NAV = [
 
 export default function AppShell({ children }) {
   const navigate = useNavigate()
-  const { profile, role, signOut } = useAuth()
+  const { profile, studentProfile, role, signOut } = useAuth()
 
   const navItems = role === 'student' ? STUDENT_NAV : PATIENT_NAV
   const homePath = role === 'student' ? '/cases' : '/dashboard'
   const displayName = profile?.name || ''
-  const initial = displayName ? displayName.trim().charAt(0) : ''
+  const avatarSrc = role === 'student' ? studentProfile?.avatar : profile?.avatar
   const roleLabel = role === 'student' ? 'طالب' : 'مريض'
 
   async function handleSignOut() {
@@ -56,12 +57,7 @@ export default function AppShell({ children }) {
               </span>
             )}
 
-            <div
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800"
-            >
-              {initial}
-            </div>
+            <Avatar src={avatarSrc} name={displayName} size={32} />
 
             <button
               type="button"

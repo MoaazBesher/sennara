@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function ProtectedRoute({ children, allow }) {
-  const { user, role, loading } = useAuth()
+  const { user, profile, role, loading } = useAuth()
 
   if (loading) {
     return (
@@ -15,11 +15,12 @@ export default function ProtectedRoute({ children, allow }) {
     )
   }
 
-  if (!user) {
+  // Treat a missing profile as unauthenticated so a user without a loaded role never slips past role guards.
+  if (!user || !profile) {
     return <Navigate to="/login" replace />
   }
 
-  if (allow && role && role !== allow) {
+  if (allow && role !== allow) {
     return <Navigate to={role === 'student' ? '/cases' : '/dashboard'} replace />
   }
 

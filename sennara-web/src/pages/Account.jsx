@@ -1,50 +1,182 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell'
+import AvatarPicker from '../components/AvatarPicker'
 import Button from '../components/Button'
 import FormError from '../components/FormError'
+import SelectField from '../components/SelectField'
 import ServiceAreasEditor from '../components/ServiceAreasEditor'
+import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
-import { updateStudentServiceAreas } from '../lib/users'
+import { CITIES } from '../lib/constants'
+import { toArabicError } from '../lib/errors'
+
+const PHONE_REGEX = /^\+[1-9][0-9]{7,14}$/
+
+const STUDY_YEARS = [
+  { value: '1', label: 'السنة 1' },
+  { value: '2', label: 'السنة 2' },
+  { value: '3', label: 'السنة 3' },
+  { value: '4', label: 'السنة 4' },
+  { value: '5', label: 'السنة 5' },
+  { value: '6', label: 'الامتياز (6)' },
+]
 
 export default function Account() {
   const navigate = useNavigate()
-  const { user, profile, role, signOut, refreshProfile } = useAuth()
+  const { profile, studentProfile, role, signOut, saveProfile } = useAuth()
+  const bioId = useId()
+  const bioMessageId = `${bioId}-message`
 
-  const [areas, setAreas] = useState(profile?.serviceAreas || [])
-  const [areasError, setAreasError] = useState('')
+  const initialName = profile?.name || ''
+  const initialPhone = profile?.phone || ''
+  const initialCity = profile?.city || ''
+  const initialArea = profile?.area || ''
+  const initialBio =
+    role === 'student'
+      ? studentProfile?.bio ?? profile?.bio ?? ''
+      : profile?.bio ?? ''
+  const initialAvatar =
+    role === 'student'
+      ? studentProfile?.avatar ?? null
+      : profile?.avatar ?? null
+  const initialUniversity = studentProfile?.university ?? ''
+  const initialFaculty = studentProfile?.faculty ?? ''
+  const initialYear = studentProfile?.year ? String(studentProfile.year) : ''
+  const initialAreas = Array.isArray(studentProfile?.serviceAreas)
+    ? studentProfile.serviceAreas
+    : []
+
+  const [name, setName] = useState(initialName)
+  const [phone, setPhone] = useState(initialPhone)
+  const [city, setCity] = useState(initialCity)
+  const [area, setArea] = useState(initialArea)
+  const [bio, setBio] = useState(initialBio)
+  const [avatar, setAvatar] = useState(initialAvatar)
+  const [university, setUniversity] = useState(initialUniversity)
+  const [faculty, setFaculty] = useState(initialFaculty)
+  const [year, setYear] = useState(initialYear)
+  const [areas, setAreas] = useState(initialAreas)
+
+  const [compressingAvatar, setCompressingAvatar] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
-    if (Array.isArray(profile?.serviceAreas)) {
-      setAreas(profile.serviceAreas)
-    }
-  }, [profile?.serviceAreas])
+    setName(initialName)
+    setPhone(initialPhone)
+    setCity(initialCity)
+    setArea(initialArea)
+    setBio(initialBio)
+    setAvatar(initialAvatar)
+    setUniversity(initialUniversity)
+    setFaculty(initialFaculty)
+    setYear(initialYear)
+    setAreas(initialAreas)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, studentProfile])
 
-  async function handleSaveAreas(e) {
+  useEffect(() => {
+    if (!saved) return
+    const timer = setTimeout(() => setSaved(false), 4000)
+    return () => clearTimeout(timer)
+  }, [saved])
+
+  const isDirty =
+    name !== initialName ||
+    phone !== initialPhone ||
+    city !== initialCity ||
+    bio !== initialBio ||
+    avatar !== initialAvatar ||
+    (role === 'patient' && area !== initialArea) ||
+    (role === 'student' &&
+      (university !== initialUniversity ||
+        faculty !== initialFaculty ||
+        year !== initialYear ||
+        JSON.stringify(areas) !== JSON.stringify(initialAreas)))
+
+  function validate() {
+    const errors = {}
+    const trimmedName = name.trim()
+    const trimmedPhone = phone.trim()
+    const trimmedBio = bio.trim()
+    const trimmedArea = area.trim()
+
+    if (trimmedName.length < 2 || trimmedName.length > 60) {
+      errors.name = 'الاسم لازم يكون من 2 إلى 60 حرف'
+    }
+
+    if (!PHONE_REGEX.test(trimmedPhone)) {
+      errors.phone = 'اكتب رقم الموبايل بالصيغة الدولية مثل +201012345678'
+    }
+
+    if (!city) {
+      errors.city = 'اختر المدينة'
+    }
+
+    if (trimmedBio.length > 160) {
+      errors.bio = 'النبذة لازم تكون 160 حرف بالكتير'
+    }
+
+    if (role === 'patient' && trimmedArea.length > 40) {
+      errors.area = 'المنطقة لازم تكون 40 حرف بالكتير'
+    }
+
+    if (role === 'student') {
+      const trimmedUni = university.trim()
+      const trimmedFaculty = faculty.trim()
+
+      if (!trimmedUni || trimmedUni.length > 80) {
+        errors.university = 'اكتب اسم الجامعة'
+      }
+      if (!trimmedFaculty || trimmedFaculty.length > 80) {
+        errors.faculty = 'اكتب اسم الكلية'
+      }
+      if (!year || Number(year) < 1 || Number(year) > 6) {
+        errors.year = 'اختر السنة الدراسية'
+      }
+      if (areas.length < 1 || areas.length > 10) {
+        errors.serviceAreas = 'اختر من 1 إلى 10 مناطق خدمة'
+      }
+    }
+
+    return errors
+  }
+
+  async function handleSave(e) {
     e.preventDefault()
-    setAreasError('')
     setSaveError('')
     setSaved(false)
 
-    if (areas.length < 1 || areas.length > 10) {
-      setAreasError('اختر من 1 إلى 10 مناطق خدمة')
+    const errors = validate()
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) {
       return
     }
 
     setSaving(true)
     try {
-      await updateStudentServiceAreas(user.uid, areas)
-      await refreshProfile()
+      await saveProfile({
+        name: name.trim(),
+        phone: phone.trim(),
+        city,
+        area: area.trim(),
+        bio: bio.trim(),
+        avatar: avatar || null,
+        university: university.trim(),
+        faculty: faculty.trim(),
+        year: Number(year),
+        serviceAreas: areas,
+      })
       setSaved(true)
     } catch (err) {
       if (import.meta.env.DEV) {
-        console.error('Failed to update service areas:', err)
+        console.error('Failed to save profile:', err)
       }
-      setSaveError('مش قادرين نحفظ. جرّب تاني.')
+      setSaveError(toArabicError(err))
     } finally {
       setSaving(false)
     }
@@ -63,87 +195,218 @@ export default function Account() {
   return (
     <AppShell>
       <div className="flex flex-col gap-6 text-start">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink">
-          حسابي
-        </h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+            حسابي
+          </h1>
+          <span className="inline-flex h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
+            {role === 'student' ? 'طالب' : 'مريض'}
+          </span>
+        </div>
 
-        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-          <div className="flex flex-col gap-2 text-sm leading-[1.7]">
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-              <span className="text-muted">الاسم</span>
-              <span className="font-semibold text-ink">{profile?.name}</span>
-            </div>
+        <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+          <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
+            <AvatarPicker
+              value={avatar}
+              name={name}
+              disabled={saving}
+              onCompressingChange={setCompressingAvatar}
+              onChange={(nextAvatar) => {
+                setAvatar(nextAvatar)
+                setSaved(false)
+              }}
+            />
 
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-              <span className="text-muted">الدور</span>
-              <span className="font-semibold text-ink">
-                {role === 'student' ? 'طالب' : 'مريض'}
-              </span>
-            </div>
+            <TextField
+              label="الاسم الكامل"
+              type="text"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setSaved(false)
+              }}
+              error={fieldErrors.name}
+              disabled={saving}
+            />
 
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-              <span className="text-muted">المدينة</span>
-              <span className="font-semibold text-ink">{profile?.city}</span>
-            </div>
+            <TextField
+              label="رقم الموبايل"
+              type="tel"
+              dir="ltr"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value)
+                setSaved(false)
+              }}
+              error={fieldErrors.phone}
+              disabled={saving}
+            />
 
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted">رقم الموبايل</span>
-              <span dir="ltr" className="inline-block font-semibold text-ink">
-                {profile?.phone}
-              </span>
-            </div>
-          </div>
-
-          {role === 'patient' && (
-            <p className="text-sm leading-[1.7] text-muted">
-              تعديل البيانات هييجي في خطوة لاحقة.
-            </p>
-          )}
-
-          <div>
-            <Button
-              variant="secondary"
-              loading={signingOut}
-              onClick={handleSignOut}
+            <SelectField
+              label="المدينة"
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value)
+                setSaved(false)
+              }}
+              error={fieldErrors.city}
+              disabled={saving}
             >
-              تسجيل الخروج
-            </Button>
-          </div>
-        </section>
+              <option value="">اختر المدينة</option>
+              {CITIES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </SelectField>
 
-        {role === 'student' && (
-          <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-            <form onSubmit={handleSaveAreas} className="flex flex-col gap-4">
-              <ServiceAreasEditor
-                value={areas}
-                onChange={(next) => {
-                  setAreas(next)
+            {role === 'patient' && (
+              <TextField
+                label="المنطقة"
+                type="text"
+                maxLength={40}
+                placeholder="مثال: المشاية"
+                helper="بتتكتب تلقائيًا في الحالة الجديدة."
+                value={area}
+                onChange={(e) => {
+                  setArea(e.target.value)
                   setSaved(false)
                 }}
+                error={fieldErrors.area}
                 disabled={saving}
-                error={areasError}
               />
+            )}
 
-              <FormError message={saveError} />
-
-              {saved && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-sm font-semibold text-success"
-                >
-                  تم الحفظ
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor={bioId}
+                className="text-sm leading-[1.7] font-semibold text-ink text-start"
+              >
+                نبذة عنك
+              </label>
+              <textarea
+                id={bioId}
+                disabled={saving}
+                placeholder="معلومة مختصرة حابب تضيفها"
+                value={bio}
+                onChange={(e) => {
+                  setBio(e.target.value)
+                  setSaved(false)
+                }}
+                aria-invalid={Boolean(fieldErrors.bio) || undefined}
+                aria-describedby={fieldErrors.bio ? bioMessageId : undefined}
+                className={`min-h-[120px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint disabled:cursor-not-allowed ${
+                  fieldErrors.bio ? 'border-danger' : 'border-line'
+                }`}
+              />
+              <div className="flex items-start justify-between gap-2">
+                {fieldErrors.bio ? (
+                  <p
+                    id={bioMessageId}
+                    role="alert"
+                    className="text-xs leading-[1.6] font-medium text-danger text-start"
+                  >
+                    {fieldErrors.bio}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <p className="shrink-0 text-xs leading-[1.6] font-medium text-muted">
+                  {bio.length}/160
                 </p>
-              )}
-
-              <div>
-                <Button type="submit" loading={saving} className="w-full md:w-auto">
-                  احفظ
-                </Button>
               </div>
-            </form>
-          </section>
-        )}
+            </div>
+
+            {role === 'student' && (
+              <>
+                <TextField
+                  label="الجامعة"
+                  type="text"
+                  value={university}
+                  onChange={(e) => {
+                    setUniversity(e.target.value)
+                    setSaved(false)
+                  }}
+                  error={fieldErrors.university}
+                  disabled={saving}
+                />
+
+                <TextField
+                  label="الكلية"
+                  type="text"
+                  value={faculty}
+                  onChange={(e) => {
+                    setFaculty(e.target.value)
+                    setSaved(false)
+                  }}
+                  error={fieldErrors.faculty}
+                  disabled={saving}
+                />
+
+                <SelectField
+                  label="السنة الدراسية"
+                  value={year}
+                  onChange={(e) => {
+                    setYear(e.target.value)
+                    setSaved(false)
+                  }}
+                  error={fieldErrors.year}
+                  disabled={saving}
+                >
+                  <option value="">اختر السنة الدراسية</option>
+                  {STUDY_YEARS.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </SelectField>
+
+                <ServiceAreasEditor
+                  value={areas}
+                  onChange={(next) => {
+                    setAreas(next)
+                    setSaved(false)
+                  }}
+                  disabled={saving}
+                  error={fieldErrors.serviceAreas}
+                />
+              </>
+            )}
+
+            <FormError message={saveError} />
+
+            {saved && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm font-semibold text-success"
+              >
+                تم الحفظ
+              </p>
+            )}
+
+            <div>
+              <Button
+                type="submit"
+                loading={saving}
+                disabled={!isDirty || compressingAvatar}
+                className="w-full md:w-auto"
+              >
+                احفظ
+              </Button>
+            </div>
+          </form>
+        </section>
+
+        <div>
+          <Button
+            variant="secondary"
+            loading={signingOut}
+            onClick={handleSignOut}
+          >
+            تسجيل الخروج
+          </Button>
+        </div>
       </div>
     </AppShell>
   )

@@ -6,6 +6,7 @@ import ChatListItem from '../components/ChatListItem'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
 import { listMyChats } from '../lib/chat'
+import { toArabicError } from '../lib/errors'
 import { getCaseById } from '../lib/requests'
 
 function toMillis(ts) {
@@ -64,7 +65,7 @@ export default function Chats() {
           console.error('Failed to load chats:', err)
         }
         if (!cancelled) {
-          setError('مش قادرين نحمّل المحادثات دلوقتي. جرّب تاني.')
+          setError(toArabicError(err))
         }
       } finally {
         if (!cancelled) {

@@ -6,55 +6,48 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth'
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
+import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore'
+import { toArabicError } from '../lib/errors'
 import { auth, db } from '../lib/firebase'
 
 const AuthContext = createContext(null)
 
-const AUTH_ERROR_MESSAGES = {
-  'auth/email-already-in-use': 'الإيميل ده مستخدم بالفعل',
-  'auth/invalid-credential': 'الإيميل أو الباسورد غلط',
-  'auth/wrong-password': 'الإيميل أو الباسورد غلط',
-  'auth/user-not-found': 'الإيميل أو الباسورد غلط',
-  'auth/invalid-email': 'صيغة الإيميل مش صحيحة',
-  'auth/weak-password': 'الباسورد لازم 6 حروف على الأقل',
-  'auth/network-request-failed': 'في مشكلة في الاتصال. جرّب تاني.',
-  'auth/too-many-requests': 'حاولت كتير. استنى شوية وجرّب تاني.',
-}
-
-function mapAuthError(err) {
-  const code = err?.code || ''
-  if (AUTH_ERROR_MESSAGES[code]) {
-    return AUTH_ERROR_MESSAGES[code]
-  }
-  return 'مش قادرين نكمّل العملية دلوقتي. جرّب تاني.'
-}
-
 async function loadUserProfile(uid) {
   const userSnap = await getDoc(doc(db, 'users', uid))
   if (!userSnap.exists()) {
-    return null
+    return { userProfile: null, studentProfile: null }
   }
   const userData = userSnap.data()
   if (userData.role === 'student') {
     const studentSnap = await getDoc(doc(db, 'studentProfiles', uid))
     const studentData = studentSnap.exists() ? studentSnap.data() : null
     return {
-      ...userData,
-      university: studentData?.university ?? '',
-      faculty: studentData?.faculty ?? '',
-      year: studentData?.year ?? null,
-      serviceAreas: Array.isArray(studentData?.serviceAreas)
-        ? studentData.serviceAreas
-        : [],
+      userProfile: {
+        ...userData,
+        university: studentData?.university ?? '',
+        faculty: studentData?.faculty ?? '',
+        year: studentData?.year ?? null,
+        serviceAreas: Array.isArray(studentData?.serviceAreas)
+          ? studentData.serviceAreas
+          : [],
+      },
+      studentProfile: studentData,
     }
   }
-  return userData
+  return { userProfile: userData, studentProfile: null }
 }
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [studentProfile, setStudentProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -62,11 +55,15 @@ export function AuthProvider({ children }) {
     const current = auth.currentUser
     if (!current) {
       setProfile(null)
+      setStudentProfile(null)
       return null
     }
-    const loaded = await loadUserProfile(current.uid)
-    setProfile(loaded)
-    return loaded
+    const { userProfile, studentProfile: loadedStudent } = await loadUserProfile(
+      current.uid
+    )
+    setProfile(userProfile)
+    setStudentProfile(loadedStudent)
+    return userProfile
   }, [])
 
   useEffect(() => {
@@ -75,18 +72,22 @@ export function AuthProvider({ children }) {
 
       if (!firebaseUser) {
         setProfile(null)
+        setStudentProfile(null)
         setLoading(false)
         return
       }
 
       try {
-        const loaded = await loadUserProfile(firebaseUser.uid)
-        setProfile(loaded)
+        const { userProfile, studentProfile: loadedStudent } =
+          await loadUserProfile(firebaseUser.uid)
+        setProfile(userProfile)
+        setStudentProfile(loadedStudent)
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Failed to load user profile:', err)
         }
         setProfile(null)
+        setStudentProfile(null)
       } finally {
         setLoading(false)
       }
@@ -136,7 +137,7 @@ export function AuthProvider({ children }) {
           : [city]
 
       if (role === 'student') {
-        await setDoc(doc(db, 'studentProfiles', createdUser.uid), {
+        const studentDoc = {
           uid: createdUser.uid,
           name,
           university,
@@ -149,7 +150,11 @@ export function AuthProvider({ children }) {
           ratingCount: 0,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        })
+        }
+        await setDoc(doc(db, 'studentProfiles', createdUser.uid), studentDoc)
+        setStudentProfile(studentDoc)
+      } else {
+        setStudentProfile(null)
       }
 
       setProfile({
@@ -184,10 +189,76 @@ export function AuthProvider({ children }) {
         }
       }
 
-      const message = mapAuthError(err)
+      const message = toArabicError(err)
       setError(message)
-      throw new Error(message)
+      throw err
     }
+  }
+
+  async function saveProfile({
+    name,
+    phone,
+    city,
+    area,
+    bio,
+    avatar,
+    university,
+    faculty,
+    year,
+    serviceAreas,
+  }) {
+    const current = auth.currentUser
+    if (!current || !profile) {
+      throw new Error('المستخدم مش مسجل دخول.')
+    }
+
+    if (profile.role === 'student') {
+      const batch = writeBatch(db)
+      batch.update(doc(db, 'users', current.uid), {
+        name,
+        phone,
+        city,
+        bio,
+        avatar,
+        updatedAt: serverTimestamp(),
+      })
+      batch.update(doc(db, 'studentProfiles', current.uid), {
+        name,
+        bio,
+        avatar,
+        university,
+        faculty,
+        year: Number(year),
+        serviceAreas,
+        requiredCaseTypes: Array.isArray(studentProfile?.requiredCaseTypes)
+          ? studentProfile.requiredCaseTypes
+          : [],
+        updatedAt: serverTimestamp(),
+      })
+      await batch.commit()
+    } else {
+      await updateDoc(doc(db, 'users', current.uid), {
+        name,
+        phone,
+        city,
+        area,
+        bio,
+        avatar,
+        updatedAt: serverTimestamp(),
+      })
+    }
+
+    if (current.displayName !== name) {
+      try {
+        await updateProfile(current, { displayName: name })
+      } catch (err) {
+        if (import.meta.env.DEV) {
+          console.error('Failed to update auth displayName:', err)
+        }
+      }
+    }
+
+    await refreshProfile()
   }
 
   async function signIn(email, password) {
@@ -199,9 +270,9 @@ export function AuthProvider({ children }) {
       if (import.meta.env.DEV) {
         console.error('Sign in failed:', err)
       }
-      const message = mapAuthError(err)
+      const message = toArabicError(err)
       setError(message)
-      throw new Error(message)
+      throw err
     }
   }
 
@@ -210,19 +281,21 @@ export function AuthProvider({ children }) {
     try {
       await firebaseSignOut(auth)
       setProfile(null)
+      setStudentProfile(null)
     } catch (err) {
       if (import.meta.env.DEV) {
         console.error('Sign out failed:', err)
       }
-      const message = mapAuthError(err)
+      const message = toArabicError(err)
       setError(message)
-      throw new Error(message)
+      throw err
     }
   }
 
   const value = {
     user,
     profile,
+    studentProfile,
     role: profile?.role ?? null,
     loading,
     error,
@@ -230,6 +303,7 @@ export function AuthProvider({ children }) {
     signIn,
     signOut,
     refreshProfile,
+    saveProfile,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -5,6 +5,7 @@ import FormError from '../components/FormError'
 import Logo from '../components/Logo'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { toArabicError } from '../lib/errors'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -38,7 +39,7 @@ export default function Login() {
       await signIn(email.trim(), password)
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      setSubmitError(err.message)
+      setSubmitError(toArabicError(err))
     } finally {
       setSubmitting(false)
     }

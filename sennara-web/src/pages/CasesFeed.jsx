@@ -11,6 +11,7 @@ import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import { listOpenCases } from '../lib/cases'
 import { CASE_TYPES, CITIES } from '../lib/constants'
+import { toArabicError } from '../lib/errors'
 import { caseInAreas } from '../lib/format'
 import { listStudentRequests } from '../lib/requests'
 
@@ -20,7 +21,7 @@ export default function CasesFeed() {
   const hasAreas = Array.isArray(serviceAreas) && serviceAreas.length > 0
 
   const [cases, setCases] = useState([])
-  const [requestedIds, setRequestedIds] = useState(() => new Set())
+  const [requestStatusByCase, setRequestStatusByCase] = useState({})
   const [cursor, setCursor] = useState(null)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -55,14 +56,25 @@ export default function CasesFeed() {
           setCases(res.items)
           setCursor(res.lastDoc)
           setHasMore(res.hasMore)
-          setRequestedIds(new Set(myReqs.map((r) => r.caseId)))
+          // Track active (pending/accepted) and rejected requests separately so rejected cases show اترفض instead of تم الطلب.
+          const statusMap = {}
+          for (const r of myReqs) {
+            if (
+              r.status === 'pending' ||
+              r.status === 'accepted' ||
+              r.status === 'rejected'
+            ) {
+              statusMap[r.caseId] = r.status
+            }
+          }
+          setRequestStatusByCase(statusMap)
         }
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Failed to load open cases:', err)
         }
         if (!cancelled) {
-          setError('مش قادرين نحمّل الحالات دلوقتي. جرّب تاني.')
+          setError(toArabicError(err))
         }
       } finally {
         if (!cancelled) {
@@ -90,7 +102,7 @@ export default function CasesFeed() {
       if (import.meta.env.DEV) {
         console.error('Failed to load more cases:', err)
       }
-      setError('مش قادرين نحمّل حالات أكتر دلوقتي. جرّب تاني.')
+      setError(toArabicError(err))
     } finally {
       setLoadingMore(false)
     }
@@ -301,14 +313,20 @@ export default function CasesFeed() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {filteredCases.map((item) => (
-              <CaseCard
-                key={item.id}
-                caseItem={item}
-                variant="feed"
-                isRequested={requestedIds.has(item.id)}
-              />
-            ))}
+            {filteredCases.map((item) => {
+              const reqStatus = requestStatusByCase[item.id] || ''
+              return (
+                <CaseCard
+                  key={item.id}
+                  caseItem={item}
+                  variant="feed"
+                  isRequested={
+                    reqStatus === 'pending' || reqStatus === 'accepted'
+                  }
+                  requestStatus={reqStatus}
+                />
+              )
+            })}
 
             {hasMore && (
               <div className="flex justify-center pt-2">

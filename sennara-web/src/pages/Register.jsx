@@ -8,6 +8,7 @@ import ServiceAreasEditor from '../components/ServiceAreasEditor'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import { CITIES } from '../lib/constants'
+import { toArabicError } from '../lib/errors'
 
 const PHONE_REGEX = /^\+[1-9][0-9]{7,14}$/
 
@@ -126,7 +127,7 @@ export default function Register() {
       })
       navigate(role === 'student' ? '/cases' : '/dashboard', { replace: true })
     } catch (err) {
-      setSubmitError(err.message)
+      setSubmitError(toArabicError(err))
     } finally {
       setSubmitting(false)
     }

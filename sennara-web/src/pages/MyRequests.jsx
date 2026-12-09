@@ -6,6 +6,7 @@ import Button from '../components/Button'
 import CaseCardSkeleton from '../components/CaseCardSkeleton'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
+import { toArabicError } from '../lib/errors'
 import { timeAgo } from '../lib/format'
 import { getCaseById, listStudentRequests } from '../lib/requests'
 
@@ -57,7 +58,7 @@ export default function MyRequests() {
           console.error('Failed to load student requests:', err)
         }
         if (!cancelled) {
-          setError('مش قادرين نحمّل طلباتك دلوقتي. جرّب تاني.')
+          setError(toArabicError(err))
         }
       } finally {
         if (!cancelled) {

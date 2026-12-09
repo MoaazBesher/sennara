@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import Button from '../components/Button'
 import FormError from '../components/FormError'
+import PhotoPicker from '../components/PhotoPicker'
 import SelectField from '../components/SelectField'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import { createCase } from '../lib/cases'
 import { CASE_TYPES, CITIES } from '../lib/constants'
+import { toArabicError } from '../lib/errors'
 
 export default function NewCase() {
   const navigate = useNavigate()
@@ -18,6 +20,8 @@ export default function NewCase() {
   const [caseType, setCaseType] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [photos, setPhotos] = useState([])
+  const [compressingPhotos, setCompressingPhotos] = useState(false)
   const [city, setCity] = useState(profile?.city || '')
   const [area, setArea] = useState('')
   const [revealContact, setRevealContact] = useState(false)
@@ -67,6 +71,15 @@ export default function NewCase() {
       return
     }
 
+    const totalPhotoChars = photos.reduce(
+      (sum, p) => sum + (typeof p?.data === 'string' ? p.data.length : 0),
+      0
+    )
+    if (totalPhotoChars > 400000) {
+      setSubmitError('الصور كبيرة على الحالة. شيل صورة وجرّب تاني.')
+      return
+    }
+
     setSubmitting(true)
     try {
       await createCase({
@@ -74,6 +87,7 @@ export default function NewCase() {
         caseType,
         title: title.trim(),
         description: description.trim(),
+        photos,
         city,
         area: area.trim(),
         revealContact,
@@ -85,7 +99,7 @@ export default function NewCase() {
       if (import.meta.env.DEV) {
         console.error('Failed to publish case:', err)
       }
-      setSubmitError('مش قادرين ننشر الحالة. جرّب تاني.')
+      setSubmitError(toArabicError(err))
     } finally {
       setSubmitting(false)
     }
@@ -185,6 +199,13 @@ export default function NewCase() {
             </div>
           </div>
 
+          <PhotoPicker
+            photos={photos}
+            onChange={setPhotos}
+            onCompressingChange={setCompressingPhotos}
+            disabled={submitting}
+          />
+
           <SelectField
             label="المدينة"
             value={city}
@@ -248,7 +269,12 @@ export default function NewCase() {
 
           <FormError message={submitError} />
 
-          <Button type="submit" loading={submitting} className="w-full md:w-auto">
+          <Button
+            type="submit"
+            loading={submitting}
+            disabled={compressingPhotos}
+            className="w-full md:w-auto"
+          >
             انشر الحالة
           </Button>
         </form>

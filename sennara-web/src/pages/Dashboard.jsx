@@ -7,10 +7,13 @@ import CaseCardSkeleton from '../components/CaseCardSkeleton'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
 import { listMyCases } from '../lib/cases'
+import { toArabicError } from '../lib/errors'
+import { listPatientReviews } from '../lib/reviews'
 
 export default function Dashboard() {
   const { user } = useAuth()
   const [cases, setCases] = useState([])
+  const [reviewedCaseIds, setReviewedCaseIds] = useState(() => new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -22,16 +25,20 @@ export default function Dashboard() {
       setLoading(true)
       setError('')
       try {
-        const items = await listMyCases(user.uid)
+        const [items, reviews] = await Promise.all([
+          listMyCases(user.uid),
+          listPatientReviews(user.uid),
+        ])
         if (!cancelled) {
           setCases(items)
+          setReviewedCaseIds(new Set(reviews.map((r) => r.caseId)))
         }
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Failed to load patient cases:', err)
         }
         if (!cancelled) {
-          setError('مش قادرين نحمّل الحالات دلوقتي. جرّب تاني.')
+          setError(toArabicError(err))
         }
       } finally {
         if (!cancelled) {
@@ -86,9 +93,28 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            {cases.map((item) => (
-              <CaseCard key={item.id} caseItem={item} variant="owner" />
-            ))}
+            {cases.map((item) => {
+              const needsReview =
+                item.status === 'closed' &&
+                Boolean(item.acceptedStudentId) &&
+                !reviewedCaseIds.has(item.id)
+
+              return (
+                <div key={item.id} className="flex flex-col gap-2">
+                  <CaseCard caseItem={item} variant="owner" />
+                  {needsReview && (
+                    <div className="flex justify-end">
+                      <Link
+                        to={`/cases/${item.id}`}
+                        className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                      >
+                        قيّم الطالب
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
       </div>

@@ -8,24 +8,43 @@ import {
   serverTimestamp,
   setDoc,
   startAfter,
+  Timestamp,
   where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from './firebase'
 
-const PAGE_SIZE = 24
+const PAGE_SIZE = 12
+const MAX_TOTAL_PHOTO_CHARS = 400000
 
 export async function createCase({
   patientId,
   caseType,
   title,
   description,
+  photos = [],
   city,
   area,
   revealContact,
   patientName,
   patientPhone,
 }) {
+  const totalPhotoChars = photos.reduce(
+    (sum, p) => sum + (typeof p?.data === 'string' ? p.data.length : 0),
+    0
+  )
+  if (totalPhotoChars > MAX_TOTAL_PHOTO_CHARS) {
+    throw new Error('photo-budget-exceeded')
+  }
+
+  const formattedPhotos = photos.slice(0, 2).map((p) => ({
+    data: p.data,
+    width: p.width,
+    height: p.height,
+    uploadedBy: patientId,
+    uploadedAt: Timestamp.now(),
+  }))
+
   const caseRef = doc(collection(db, 'cases'))
 
   await setDoc(caseRef, {
@@ -33,7 +52,7 @@ export async function createCase({
     caseType,
     title,
     description,
-    photos: [],
+    photos: formattedPhotos,
     city,
     area,
     status: 'open',

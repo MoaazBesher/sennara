@@ -11,6 +11,7 @@ import Landing from './pages/Landing'
 import Login from './pages/Login'
 import MyRequests from './pages/MyRequests'
 import NewCase from './pages/NewCase'
+import PublicProfile from './pages/PublicProfile'
 import Register from './pages/Register'
 
 export default function App() {
@@ -82,6 +83,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Account />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/u/:studentId"
+            element={
+              <ProtectedRoute>
+                <PublicProfile />
               </ProtectedRoute>
             }
           />

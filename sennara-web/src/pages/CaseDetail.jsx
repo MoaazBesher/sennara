@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
+import { doc, getDoc } from 'firebase/firestore'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import Button from '../components/Button'
+import CasePhotos from '../components/CasePhotos'
 import CaseStatusActions from '../components/CaseStatusActions'
 import ConfirmSheet from '../components/ConfirmSheet'
 import ContactPanel from '../components/ContactPanel'
 import FormError from '../components/FormError'
 import RequestRow from '../components/RequestRow'
+import ReviewForm from '../components/ReviewForm'
+import StarRating from '../components/StarRating'
 import { useAuth } from '../context/AuthContext'
 import { ensureChatExists, updateCaseStatus } from '../lib/chat'
 import { CASE_TYPES } from '../lib/constants'
+import { toArabicError } from '../lib/errors'
+import { db } from '../lib/firebase'
 import { timeAgo } from '../lib/format'
 import {
   acceptCaseRequest,
@@ -21,6 +27,7 @@ import {
   rejectCaseRequest,
   sendCaseRequest,
 } from '../lib/requests'
+import { getReviewForCase } from '../lib/reviews'
 
 const STATUS_BADGES = {
   open: { label: 'مفتوحة', className: 'bg-success-bg text-success' },
@@ -52,6 +59,9 @@ export default function CaseDetail() {
 
   // Patient state
   const [requests, setRequests] = useState([])
+  const [existingReview, setExistingReview] = useState(null)
+  const [justSubmittedReview, setJustSubmittedReview] = useState(false)
+  const [acceptedStudentAvatar, setAcceptedStudentAvatar] = useState(null)
   const [confirmState, setConfirmState] = useState(null)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionError, setActionError] = useState('')
@@ -96,12 +106,38 @@ export default function CaseDetail() {
       } else if (role === 'patient' && found.patientId === user.uid) {
         const list = await listPatientCaseRequests(user.uid, id)
         setRequests(list)
+
+        if (found.acceptedStudentId) {
+          try {
+            const studentSnap = await getDoc(
+              doc(db, 'studentProfiles', found.acceptedStudentId)
+            )
+            if (studentSnap.exists()) {
+              setAcceptedStudentAvatar(studentSnap.data()?.avatar || null)
+            }
+          } catch {
+            // Fall back to initial letter
+          }
+        }
+
+        if (found.status === 'closed' && found.acceptedStudentId) {
+          try {
+            const rev = await getReviewForCase(id, user.uid)
+            setExistingReview(rev)
+          } catch (revErr) {
+            if (import.meta.env.DEV) {
+              console.error('Failed to load review:', revErr)
+            }
+          }
+        } else {
+          setExistingReview(null)
+        }
       }
     } catch (err) {
       if (import.meta.env.DEV) {
         console.error('Failed to load case detail:', err)
       }
-      setLoadError('مش قادرين نحمّل الحالة. جرّب تاني.')
+      setLoadError(toArabicError(err))
     } finally {
       setLoading(false)
     }
@@ -141,7 +177,7 @@ export default function CaseDetail() {
       if (import.meta.env.DEV) {
         console.error('Failed to send case request:', err)
       }
-      setRequestError('مش قادرين نبعت الطلب دلوقتي. جرّب تاني.')
+      setRequestError(toArabicError(err))
     } finally {
       setSendingRequest(false)
     }
@@ -155,17 +191,13 @@ export default function CaseDetail() {
     try {
       if (confirmState.type === 'accept') {
         const target = confirmState.request
-        const otherPendingIds = requests
-          .filter((r) => r.status === 'pending' && r.id !== target.id)
-          .map((r) => r.id)
 
         await acceptCaseRequest({
           caseId: caseItem.id,
+          requestId: target.id,
           studentId: target.studentId,
-          patientId: user.uid,
           patientName: profile?.name || '',
           patientPhone: profile?.phone || '',
-          otherPendingRequestIds: otherPendingIds,
         })
 
         setCaseItem((prev) =>
@@ -206,14 +238,7 @@ export default function CaseDetail() {
       if (import.meta.env.DEV) {
         console.error('Failed to process action:', err)
       }
-      if (
-        confirmState.type === 'start_treatment' ||
-        confirmState.type === 'close_case'
-      ) {
-        setActionError('مش قادرين نغيّر حالة الحالة. جرّب تاني.')
-      } else {
-        setActionError(err.message || 'مش قادرين ننفّذ العملية دلوقتي. جرّب تاني.')
-      }
+      setActionError(toArabicError(err))
     } finally {
       setActionLoading(false)
     }
@@ -230,7 +255,7 @@ export default function CaseDetail() {
       if (import.meta.env.DEV) {
         console.error('Failed to open chat:', err)
       }
-      setChatError('مش قادرين نفتح المحادثة دلوقتي. جرّب تاني.')
+      setChatError(toArabicError(err))
     } finally {
       setOpeningChat(false)
     }
@@ -314,6 +339,12 @@ export default function CaseDetail() {
                 {caseItem.city} · {caseItem.area} · {timeAgo(caseItem.createdAt)}
               </p>
 
+              <CasePhotos
+                photos={caseItem.photos}
+                title={caseItem.title}
+                variant="detail"
+              />
+
               <p className="text-base leading-[1.75] text-body whitespace-pre-line">
                 {caseItem.description}
               </p>
@@ -363,6 +394,47 @@ export default function CaseDetail() {
                 }}
               />
             )}
+
+            {isOwner &&
+              caseItem.status === 'closed' &&
+              caseItem.acceptedStudentId && (
+                existingReview ? (
+                  <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+                    {justSubmittedReview && (
+                      <p className="text-sm font-semibold text-success">
+                        شكرًا، تقييمك اتسجل.
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-ink">
+                        {existingReview.patientLabel}
+                      </span>
+                      <span className="text-xs leading-[1.6] font-medium text-muted">
+                        {timeAgo(existingReview.createdAt)}
+                      </span>
+                    </div>
+                    <StarRating value={existingReview.rating} readOnly />
+                    {existingReview.comment && (
+                      <p className="text-sm leading-[1.7] text-body">
+                        {existingReview.comment}
+                      </p>
+                    )}
+                  </section>
+                ) : (
+                  <ReviewForm
+                    caseId={caseItem.id}
+                    patientId={user.uid}
+                    patientName={profile?.name || ''}
+                    studentId={caseItem.acceptedStudentId}
+                    studentName={acceptedRequest?.studentName || 'الطالب'}
+                    studentAvatar={acceptedStudentAvatar}
+                    onSuccess={(rev) => {
+                      setExistingReview(rev)
+                      setJustSubmittedReview(true)
+                    }}
+                  />
+                )
+              )}
 
             {role === 'student' && (
               <>
@@ -472,6 +544,12 @@ export default function CaseDetail() {
                 <h2 className="text-xl leading-[1.45] font-bold text-ink">
                   الطلبات ({caseItem.requestCount ?? requests.length})
                 </h2>
+
+                {requests.length > Number(caseItem.requestCount ?? 0) && (
+                  <p className="text-xs leading-[1.6] font-medium text-muted">
+                    عدد الطلبات الفعلي ({requests.length}) أكبر من العداد الظاهر.
+                  </p>
+                )}
 
                 {requests.length === 0 ? (
                   <div className="rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">

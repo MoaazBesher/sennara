@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
+import { doc, getDoc } from 'firebase/firestore'
 import { Link, useParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
+import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import FormError from '../components/FormError'
 import MessageBubble from '../components/MessageBubble'
@@ -13,6 +15,8 @@ import {
   sendMessage,
   subscribeToMessages,
 } from '../lib/chat'
+import { toArabicError } from '../lib/errors'
+import { db } from '../lib/firebase'
 import { getCaseById } from '../lib/requests'
 
 const STATUS_BADGES = {
@@ -52,6 +56,7 @@ export default function ChatRoom() {
 
   const [chat, setChat] = useState(null)
   const [caseItem, setCaseItem] = useState(null)
+  const [otherAvatar, setOtherAvatar] = useState(null)
   const [unavailable, setUnavailable] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -68,6 +73,8 @@ export default function ChatRoom() {
   const listRef = useRef(null)
   const isNearBottomRef = useRef(true)
   const initialScrollDoneRef = useRef(false)
+  const profileRef = useRef(profile)
+  profileRef.current = profile
 
   useEffect(() => {
     let cancelled = false
@@ -80,10 +87,31 @@ export default function ChatRoom() {
       initialScrollDoneRef.current = false
 
       try {
-        const chatDoc = await openOrCreateChatById(chatId, user.uid, profile)
+        const chatDoc = await openOrCreateChatById(
+          chatId,
+          user.uid,
+          profileRef.current
+        )
         if (cancelled) return
         setChat(chatDoc)
         localStorage.setItem(`sennara:seen:${chatId}`, new Date().toISOString())
+
+        // On the patient's side, load the accepted student's avatar from studentProfiles.
+        // On the student's side, never attempt to read the patient's private users doc.
+        if (user.uid === chatDoc.patientId && chatDoc.studentId) {
+          try {
+            const studentSnap = await getDoc(
+              doc(db, 'studentProfiles', chatDoc.studentId)
+            )
+            if (!cancelled && studentSnap.exists()) {
+              setOtherAvatar(studentSnap.data()?.avatar || null)
+            }
+          } catch {
+            // Fall back to initial letter
+          }
+        } else {
+          setOtherAvatar(null)
+        }
 
         try {
           const c = await getCaseById(chatDoc.caseId)
@@ -135,7 +163,8 @@ export default function ChatRoom() {
         unsubscribe()
       }
     }
-  }, [chatId, user?.uid, profile])
+    // Depend only on chatId and user?.uid so profile updates in another tab do not tear down the listener.
+  }, [chatId, user?.uid])
 
   const allMessages = useMemo(() => {
     const seenIds = new Set()
@@ -225,7 +254,7 @@ export default function ChatRoom() {
       if (import.meta.env.DEV) {
         console.error('Failed to send message:', err)
       }
-      setSendError('مش قادرين نبعت الرسالة دلوقتي. جرّب تاني.')
+      setSendError(toArabicError(err))
       return false
     } finally {
       setSending(false)
@@ -282,24 +311,36 @@ export default function ChatRoom() {
               <div className="h-4 w-48 rounded-xl bg-sunken animate-pulse" />
             </div>
           ) : (
-            <>
-              <h2 className="text-xl leading-[1.45] font-bold text-ink">
-                {otherName}
-              </h2>
-              {caseItem && (
-                <Link
-                  to={`/cases/${caseItem.id}`}
-                  className="inline-flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-                >
-                  <span className="truncate">{caseItem.title}</span>
-                  <span
-                    className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+            <div className="flex items-center gap-4">
+              <Avatar src={otherAvatar} name={otherName} size={56} />
+              <div className="min-w-0 flex flex-col gap-1">
+                {user?.uid === chat?.patientId && otherId ? (
+                  <Link
+                    to={`/u/${otherId}`}
+                    className="text-xl leading-[1.45] font-bold text-ink hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
-                    {statusInfo.label}
-                  </span>
-                </Link>
-              )}
-            </>
+                    {otherName}
+                  </Link>
+                ) : (
+                  <h2 className="text-xl leading-[1.45] font-bold text-ink">
+                    {otherName}
+                  </h2>
+                )}
+                {caseItem && (
+                  <Link
+                    to={`/cases/${caseItem.id}`}
+                    className="inline-flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  >
+                    <span className="truncate">{caseItem.title}</span>
+                    <span
+                      className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+                    >
+                      {statusInfo.label}
+                    </span>
+                  </Link>
+                )}
+              </div>
+            </div>
           )}
         </div>
 

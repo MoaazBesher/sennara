@@ -24,10 +24,10 @@ export default function Landing() {
       <main className="mx-auto w-full max-w-[680px] px-4 py-6 md:px-6 md:py-8">
         <section className="flex flex-col gap-4 text-start">
           <h1 className="text-[30px] leading-[1.35] font-bold text-ink">
-            رعاية أسنان بإشراف أكاديمي، وبخصوصية كاملة للمريض
+            رعاية أسنان من طلاب قريبين منك، وبخصوصية كاملة للمريض
           </h1>
           <p className="text-base leading-[1.75] text-body">
-            سِنّارة منصة بتوصل المرضى بطلاب طب الأسنان لإتمام الحالات العلاجية تحت إشراف دكتور مختص في العيادات الجامعية.
+            سِنّارة منصة بتوصل المرضى بطلاب طب الأسنان لإتمام الحالات العلاجية: حالات حقيقية، وطلبة أسنان قريبين منك.
           </p>
 
           <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:gap-4">
@@ -54,8 +54,8 @@ export default function Landing() {
           </h2>
           <ol className="flex list-decimal flex-col gap-2 ps-6 text-base leading-[1.75] text-body">
             <li>ينشر المريض تفاصيل الحالة والمدينة.</li>
-            <li>يتصفح طالب طب الأسنان الحالات ويطلب الحالة المناسبة.</li>
-            <li>يراجع الدكتور المشرف الحالة ويعتمدها قبل بدء العلاج.</li>
+            <li>يتصفح طالب طب الأسنان القريب الحالات ويطلب الحالة المناسبة.</li>
+            <li>المريض يقبل الطالب اللي يناسبه.</li>
           </ol>
           <p className="text-sm leading-[1.7] text-muted">
             اسم المريض ورقمه يظلان مخفيين تمامًا، ولا يظهران لأي طالب إلا عندما يختار المريض إظهارهما بنفسه.
