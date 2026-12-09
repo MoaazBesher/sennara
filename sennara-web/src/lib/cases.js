@@ -1,0 +1,97 @@
+import {
+  collection,
+  doc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  startAfter,
+  where,
+  writeBatch,
+} from 'firebase/firestore'
+import { db } from './firebase'
+
+const PAGE_SIZE = 24
+
+export async function createCase({
+  patientId,
+  caseType,
+  title,
+  description,
+  city,
+  area,
+  revealContact,
+  patientName,
+  patientPhone,
+}) {
+  const caseRef = doc(collection(db, 'cases'))
+
+  await setDoc(caseRef, {
+    patientId,
+    caseType,
+    title,
+    description,
+    photos: [],
+    city,
+    area,
+    status: 'open',
+    acceptedStudentId: null,
+    contactRevealed: false,
+    requestCount: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+
+  if (revealContact) {
+    const batch = writeBatch(db)
+    batch.update(caseRef, {
+      contactRevealed: true,
+      updatedAt: serverTimestamp(),
+    })
+    batch.set(doc(db, 'casePrivate', caseRef.id), {
+      patientId,
+      name: patientName,
+      phone: patientPhone,
+      revealed: true,
+      revealedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    })
+    await batch.commit()
+  }
+
+  return caseRef.id
+}
+
+export async function listMyCases(patientId) {
+  const q = query(
+    collection(db, 'cases'),
+    where('patientId', '==', patientId),
+    orderBy('createdAt', 'desc'),
+    limit(PAGE_SIZE)
+  )
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+export async function listOpenCases(cursor = null) {
+  const constraints = [
+    where('status', '==', 'open'),
+    orderBy('createdAt', 'desc'),
+  ]
+  if (cursor) {
+    constraints.push(startAfter(cursor))
+  }
+  constraints.push(limit(PAGE_SIZE))
+
+  const q = query(collection(db, 'cases'), ...constraints)
+  const snap = await getDocs(q)
+  const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const lastDoc = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null
+  return {
+    items,
+    lastDoc,
+    hasMore: snap.docs.length === PAGE_SIZE,
+  }
+}

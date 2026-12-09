@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+
+  /* brand (teal) */
+  --color-brand-50:  #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-500: #06b6d4;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490; /* PRIMARY */
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+
+  /* neutrals (slate) */
+  --color-ink:      #0f172a; /* headings, primary text */
+  --color-body:     #334155; /* body text */
+  --color-muted:    #64748b; /* secondary text, timestamps */
+  --color-faint:    #94a3b8; /* placeholders, disabled text */
+  --color-line:     #e2e8f0; /* borders, dividers */
+  --color-surface:  #ffffff; /* cards, bars */
+  --color-canvas:   #f8fafc; /* page background */
+  --color-sunken:   #f1f5f9; /* chips, skeletons, inputs on white */
+
+  /* semantic */
+  --color-success:    #15803d;
+  --color-success-bg: #dcfce7;
+  --color-warning:    #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-danger:     #b91c1c;
+  --color-danger-bg:  #fee2e2;
+}
+
+@layer base {
+  html { font-family: var(--font-sans); }
+  body { background: var(--color-canvas); color: var(--color-body); }
+  h1, h2, h3, h4 { color: var(--color-ink); }
+}

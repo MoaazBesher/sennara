@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react'
+import { ClipboardList } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import AppShell from '../components/AppShell'
+import CaseCard from '../components/CaseCard'
+import CaseCardSkeleton from '../components/CaseCardSkeleton'
+import FormError from '../components/FormError'
+import { useAuth } from '../context/AuthContext'
+import { listMyCases } from '../lib/cases'
+
+export default function Dashboard() {
+  const { user } = useAuth()
+  const [cases, setCases] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function fetchCases() {
+      if (!user?.uid) return
+      setLoading(true)
+      setError('')
+      try {
+        const items = await listMyCases(user.uid)
+        if (!cancelled) {
+          setCases(items)
+        }
+      } catch (err) {
+        if (import.meta.env.DEV) {
+          console.error('Failed to load patient cases:', err)
+        }
+        if (!cancelled) {
+          setError('مش قادرين نحمّل الحالات دلوقتي. جرّب تاني.')
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchCases()
+    return () => {
+      cancelled = true
+    }
+  }, [user?.uid])
+
+  return (
+    <AppShell>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl leading-[1.45] font-bold text-ink text-start">
+            حالاتي
+          </h2>
+          <Link
+            to="/cases/new"
+            className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl bg-brand-700 px-4 text-[15px] font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-brand-800 active:bg-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          >
+            حالة جديدة
+          </Link>
+        </div>
+
+        <FormError message={error} />
+
+        {loading ? (
+          <div className="flex flex-col gap-4">
+            <CaseCardSkeleton />
+            <CaseCardSkeleton />
+            <CaseCardSkeleton />
+          </div>
+        ) : cases.length === 0 ? (
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <ClipboardList size={24} strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <p className="text-base font-semibold text-ink">
+              لسه مفيش حالات. انشر أول حالة.
+            </p>
+            <Link
+              to="/cases/new"
+              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            >
+              حالة جديدة
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {cases.map((item) => (
+              <CaseCard key={item.id} caseItem={item} variant="owner" />
+            ))}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  )
+}
