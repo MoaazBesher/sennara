@@ -16,6 +16,10 @@ import {
 } from 'firebase/firestore'
 import { toArabicError } from '../lib/errors'
 import { auth, db } from '../lib/firebase'
+import { pingLastActive } from '../lib/students'
+
+const LAST_ACTIVE_PING_KEY = 'sennara:lastActivePing'
+const ONE_HOUR_MS = 60 * 60 * 1000
 
 const AuthContext = createContext(null)
 
@@ -82,6 +86,18 @@ export function AuthProvider({ children }) {
           await loadUserProfile(firebaseUser.uid)
         setProfile(userProfile)
         setStudentProfile(loadedStudent)
+
+        if (userProfile?.role === 'student' && loadedStudent) {
+          try {
+            const lastPing = Number(localStorage.getItem(LAST_ACTIVE_PING_KEY) || 0)
+            if (Date.now() - lastPing >= ONE_HOUR_MS) {
+              localStorage.setItem(LAST_ACTIVE_PING_KEY, String(Date.now()))
+              pingLastActive(firebaseUser.uid)
+            }
+          } catch {
+            // Ignore storage or ping errors
+          }
+        }
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Failed to load user profile:', err)

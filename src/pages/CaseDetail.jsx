@@ -12,6 +12,7 @@ import FormError from '../components/FormError'
 import RequestRow from '../components/RequestRow'
 import ReviewForm from '../components/ReviewForm'
 import StarRating from '../components/StarRating'
+import SuggestedStudents from '../components/SuggestedStudents'
 import { useAuth } from '../context/AuthContext'
 import { ensureChatExists, updateCaseStatus } from '../lib/chat'
 import { CASE_TYPES } from '../lib/constants'
@@ -580,6 +581,10 @@ export default function CaseDetail() {
                   </div>
                 )}
               </section>
+            )}
+
+            {isOwner && caseItem.status === 'open' && (
+              <SuggestedStudents caseItem={caseItem} />
             )}
           </>
         ) : null}
