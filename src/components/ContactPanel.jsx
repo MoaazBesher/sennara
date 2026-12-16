@@ -8,7 +8,7 @@ export default function ContactPanel({ casePrivate }) {
   const waUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(t('contact.waPrefill'))}`
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
+    <section className="flex flex-col gap-3 text-start">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
           {t('contact.acceptedBadge')}

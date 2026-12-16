@@ -54,8 +54,10 @@ export default function OfferCard({
 
   return (
     <article
-      className={`flex flex-col rounded-2xl border border-hairline bg-surface text-start ${
-        compact ? 'gap-2 p-3.5' : 'gap-3 p-4'
+      className={`flex flex-col text-start ${
+        compact
+          ? 'gap-2 border-b border-hairline-subtle py-3 last:border-b-0'
+          : 'gap-3 border-b border-hairline px-4 py-3 transition-colors duration-150 ease-out hover:bg-hover-overlay'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -64,11 +66,11 @@ export default function OfferCard({
           <div className="min-w-0">
             <Link
               to={`/u/${offer.studentId}`}
-              className="block truncate text-[15px] font-semibold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="block truncate text-[15px] font-bold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {name}
             </Link>
-            <p className="truncate text-xs leading-[1.6] font-medium text-ink-muted">
+            <p className="truncate text-[13px] font-medium text-ink-muted">
               {faculty} · {t('common.year', { year })}
             </p>
           </div>
@@ -93,7 +95,11 @@ export default function OfferCard({
       )}
 
       {offer?.headline && (
-        <p className="line-clamp-2 text-sm leading-[1.7] text-ink-text">
+        <p
+          className={`line-clamp-2 text-[15px] ${
+            lang === 'ar' ? 'leading-6' : 'leading-5'
+          } text-ink-text`}
+        >
           {offer.headline}
         </p>
       )}

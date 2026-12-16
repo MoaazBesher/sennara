@@ -229,29 +229,28 @@ export default function OfferEditor() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1 text-start">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl leading-[1.35] font-bold text-ink-text">
-              {isEditing ? t('offerEditor.titleEdit') : t('offerEditor.titleCreate')}
-            </h1>
-            {isInactive && (
-              <span className="inline-flex h-6 items-center rounded-pill bg-skeleton px-3 text-xs font-semibold text-ink-muted">
-                {t('offerEditor.pausedBadge')}
-              </span>
-            )}
-          </div>
+      <div className="flex flex-col">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center justify-between gap-2 border-b border-hairline bg-canvas/95 px-4 backdrop-blur-sm">
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+            {isEditing ? t('offerEditor.titleEdit') : t('offerEditor.titleCreate')}
+          </h1>
           {isInactive && (
-            <p className="text-sm leading-[1.7] text-ink-muted">
-              {t('offerEditor.pausedNote')}
-            </p>
+            <span className="inline-flex h-6 shrink-0 items-center rounded-pill bg-skeleton px-3 text-xs font-semibold text-ink-muted">
+              {t('offerEditor.pausedBadge')}
+            </span>
           )}
-        </div>
+        </header>
+
+        {isInactive && (
+          <p className="border-b border-hairline px-4 py-3 text-[15px] leading-6 text-ink-muted text-start">
+            {t('offerEditor.pausedNote')}
+          </p>
+        )}
 
         <FormError message={loadError} />
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <div className="flex flex-col gap-4 border-b border-hairline px-4 py-4">
             <div className="h-11 w-full rounded-xl bg-skeleton animate-pulse" />
             <div className="h-20 w-full rounded-xl bg-skeleton animate-pulse" />
             <div className="h-24 w-full rounded-xl bg-skeleton animate-pulse" />
@@ -259,7 +258,7 @@ export default function OfferEditor() {
             <div className="h-28 w-full rounded-xl bg-skeleton animate-pulse" />
           </div>
         ) : (
-          <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <section className="border-b border-hairline px-4 py-4">
             <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
               <div className="flex flex-col gap-1">
                 <TextField

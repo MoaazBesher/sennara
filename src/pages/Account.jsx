@@ -237,17 +237,17 @@ export default function Account() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-6 text-start">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
+      <div className="flex flex-col text-start">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center justify-between gap-2 border-b border-hairline bg-canvas/95 px-4 backdrop-blur-sm">
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
             {t('account.title')}
           </h1>
-          <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
+          <span className="inline-flex h-6 shrink-0 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
             {role === 'student' ? t('common.roleStudent') : t('common.rolePatient')}
           </span>
-        </div>
+        </header>
 
-        <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+        <section className="border-b border-hairline px-4 py-4">
           <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
             <AvatarPicker
               value={avatar}
@@ -458,8 +458,8 @@ export default function Account() {
           </form>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-          <h2 className="text-base font-bold text-ink-text">{t('account.appearance')}</h2>
+        <section className="flex flex-col gap-3 border-b border-hairline px-4 py-4">
+          <h2 className="text-[20px] leading-6 font-bold text-ink-text">{t('account.appearance')}</h2>
           <div
             role="radiogroup"
             aria-label={t('account.appearance')}
@@ -491,8 +491,8 @@ export default function Account() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-          <h2 className="text-base font-bold text-ink-text">{t('account.language')}</h2>
+        <section className="flex flex-col gap-3 border-b border-hairline px-4 py-4">
+          <h2 className="text-[20px] leading-6 font-bold text-ink-text">{t('account.language')}</h2>
           <div
             role="radiogroup"
             aria-label={t('account.language')}
@@ -523,7 +523,7 @@ export default function Account() {
           </div>
         </section>
 
-        <div>
+        <div className="px-4 py-4">
           <Button
             variant="secondary"
             loading={signingOut}

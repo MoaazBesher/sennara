@@ -81,7 +81,7 @@ export default function PhotoPicker({
 
   return (
     <div className="flex flex-col gap-2 text-start">
-      <span className="text-sm leading-[1.7] font-semibold text-ink-text">
+      <span className="text-[15px] leading-5 font-bold text-ink-text">
         {t('photos.label')}
       </span>
 
@@ -95,11 +95,11 @@ export default function PhotoPicker({
         className="hidden"
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {photos.map((photo, idx) => (
           <div
             key={idx}
-            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-hairline bg-skeleton"
+            className="relative h-24 w-full overflow-hidden rounded-xl border border-hairline bg-skeleton"
           >
             <img
               src={photo.data}
@@ -111,7 +111,7 @@ export default function PhotoPicker({
               disabled={disabled}
               onClick={() => handleRemove(idx)}
               aria-label={t('photos.remove')}
-              className="absolute top-1 start-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-canvas hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+              className="absolute top-1.5 start-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-canvas hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
             >
               <X size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -121,7 +121,7 @@ export default function PhotoPicker({
         {pendingIds.map((id) => (
           <div
             key={id}
-            className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-hairline bg-skeleton px-1 text-center"
+            className="relative flex h-24 w-full items-center justify-center rounded-xl border border-hairline bg-skeleton px-1 text-center"
           >
             <span className="text-xs leading-[1.4] font-medium text-ink-muted">
               {t('photos.compressing')}
@@ -134,7 +134,7 @@ export default function PhotoPicker({
             type="button"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
-            className="flex h-24 min-w-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-canvas px-4 text-ink-muted transition-colors duration-150 ease-out hover:bg-skeleton focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-canvas px-3 text-ink-muted transition-colors duration-150 ease-out hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
             <span className="text-xs font-semibold">{t('photos.add')}</span>

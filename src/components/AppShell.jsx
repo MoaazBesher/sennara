@@ -7,7 +7,7 @@ import { getTheme, resolveIsDark, setTheme, subscribeTheme } from '../lib/theme'
 import Avatar from './Avatar'
 import BottomNav from './BottomNav'
 import Logo from './Logo'
-import TopTabs from './TopTabs'
+import NavRail from './NavRail'
 
 const PATIENT_NAV = [
   { to: '/dashboard', labelKey: 'nav.patient.dashboard', icon: ClipboardList },
@@ -49,7 +49,8 @@ export default function AppShell({ children }) {
   const homePath = role === 'student' ? '/cases' : '/dashboard'
   const displayName = profile?.name || ''
   const avatarSrc = role === 'student' ? studentProfile?.avatar : profile?.avatar
-  const roleLabel = role === 'student' ? t('common.roleStudent') : t('common.rolePatient')
+  const themeAriaLabel = isDark ? t('shell.themeToLight') : t('shell.themeToDark')
+  const signOutAriaLabel = t('shell.signOut')
 
   async function handleSignOut() {
     await signOut()
@@ -57,9 +58,9 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-hairline bg-surface">
-        <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-4 md:h-16 md:px-6">
+    <div className="min-h-dvh bg-canvas">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-canvas md:hidden">
+        <div className="flex h-[53px] items-center justify-between px-4">
           <Link
             to={homePath}
             className="rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
@@ -67,23 +68,13 @@ export default function AppShell({ children }) {
             <Logo />
           </Link>
 
-          <div className="flex items-center gap-2">
-            <span className="max-w-[120px] truncate text-sm font-semibold text-ink-text md:max-w-none">
-              {displayName}
-            </span>
-
-            {role && (
-              <span className="hidden h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text sm:inline-flex">
-                {roleLabel}
-              </span>
-            )}
-
+          <div className="flex items-center gap-1">
             <Avatar src={avatarSrc} name={displayName} size={32} />
 
             <button
               type="button"
               onClick={handleToggleTheme}
-              aria-label={isDark ? t('shell.themeToLight') : t('shell.themeToDark')}
+              aria-label={themeAriaLabel}
               className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[background-color,color] duration-150 ease-out motion-reduce:transition-none hover:bg-hover-overlay hover:text-ink-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               {isDark ? (
@@ -96,20 +87,33 @@ export default function AppShell({ children }) {
             <button
               type="button"
               onClick={handleSignOut}
-              aria-label={t('shell.signOut')}
+              aria-label={signOutAriaLabel}
               className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[background-color,color] duration-150 ease-out motion-reduce:transition-none hover:bg-hover-overlay hover:text-ink-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
-
-        <TopTabs items={navItems} />
       </header>
 
-      <main className="mx-auto w-full max-w-[640px] px-4 py-4 pb-24 md:max-w-[680px] md:px-6 md:py-6 md:pb-6">
-        {children}
-      </main>
+      <div className="mx-auto flex min-h-dvh w-full max-w-[860px] justify-center">
+        <NavRail
+          items={navItems}
+          homePath={homePath}
+          displayName={displayName}
+          avatarSrc={avatarSrc}
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+          onSignOut={handleSignOut}
+          themeAriaLabel={themeAriaLabel}
+          signOutAriaLabel={signOutAriaLabel}
+          navAriaLabel={t('nav.ariaMain')}
+        />
+
+        <main className="min-h-dvh w-full min-w-0 max-w-[600px] border-s border-e border-hairline pb-20 md:pb-6">
+          {children}
+        </main>
+      </div>
 
       <BottomNav items={navItems} />
     </div>

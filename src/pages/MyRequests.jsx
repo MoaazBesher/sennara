@@ -108,25 +108,27 @@ export default function MyRequests() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4 text-start">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-          {t('myRequests.title')}
-        </h1>
+      <div className="flex flex-col text-start">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center border-b border-hairline bg-canvas/95 px-4 backdrop-blur-sm">
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+            {t('myRequests.title')}
+          </h1>
+        </header>
 
         <FormError message={error} />
 
         {loading ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             <CaseCardSkeleton />
             <CaseCardSkeleton />
             <CaseCardSkeleton />
           </div>
         ) : requests.length === 0 ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-12 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Inbox size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink-text">
+            <p className="text-[15px] font-semibold text-ink-text">
               {t('myRequests.empty')}
             </p>
             <Link
@@ -137,7 +139,7 @@ export default function MyRequests() {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             {visibleRequests.map((req) => {
               const caseData = casesMap[req.caseId]
               const badge =
@@ -148,11 +150,11 @@ export default function MyRequests() {
                 <Link
                   key={req.id}
                   to={`/cases/${req.caseId}`}
-                  className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                 >
-                  <article className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start transition-colors duration-150 ease-out motion-reduce:transition-none md:hover:bg-card-hover">
+                  <article className="flex flex-col gap-2 border-b border-hairline px-4 py-3 text-start transition-colors duration-150 ease-out motion-reduce:transition-none hover:bg-hover-overlay">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="line-clamp-2 text-lg leading-[1.5] font-semibold text-ink-text">
+                      <h2 className="line-clamp-2 text-[17px] leading-5 font-bold text-ink-text">
                         {caseData?.title || t('myRequests.fallbackTitle')}
                       </h2>
                       <span
@@ -162,7 +164,7 @@ export default function MyRequests() {
                       </span>
                     </div>
 
-                    <p className="text-xs leading-[1.6] font-medium text-ink-muted">
+                    <p className="text-[13px] font-medium text-ink-muted">
                       {caseData
                         ? `${t(`city.${caseData.city}`)} · ${caseData.area} · `
                         : ''}
@@ -174,7 +176,7 @@ export default function MyRequests() {
             })}
 
             {hasMore && (
-              <div className="flex justify-center pt-2">
+              <div className="flex justify-center px-4 py-4">
                 <Button
                   variant="secondary"
                   loading={loadingMore}

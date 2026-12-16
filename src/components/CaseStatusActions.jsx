@@ -20,9 +20,9 @@ export default function CaseStatusActions({
   const statusInfo = STATUS_BADGES[status]
 
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
+    <section className="flex flex-col gap-3 border-b border-hairline px-4 py-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg leading-[1.5] font-semibold text-ink-text">
+        <h2 className="text-[20px] leading-6 font-bold text-ink-text">
           {t('caseStatus.heading')}
         </h2>
         <span

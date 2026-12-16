@@ -57,14 +57,14 @@ export default function Dashboard() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl leading-[1.45] font-bold text-ink-text text-start">
+      <div className="flex flex-col">
+        <div className="sticky top-[53px] z-20 flex h-[53px] items-center justify-between gap-4 border-b border-hairline bg-canvas px-4 md:top-0">
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text text-start">
             {t('dashboard.title')}
-          </h2>
+          </h1>
           <Link
             to="/cases/new"
-            className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill bg-ink px-4 text-[15px] font-semibold text-canvas transition-[background-color] duration-150 ease-out hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+            className="inline-flex h-9 min-h-9 items-center justify-center rounded-pill bg-ink px-4 text-[15px] font-bold text-canvas transition-[background-color] duration-150 ease-out hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             {t('dashboard.newCase')}
           </Link>
@@ -73,13 +73,13 @@ export default function Dashboard() {
         <FormError message={error} />
 
         {loading ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             <CaseCardSkeleton />
             <CaseCardSkeleton />
             <CaseCardSkeleton />
           </div>
         ) : cases.length === 0 ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <ClipboardList size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
@@ -94,7 +94,7 @@ export default function Dashboard() {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             {cases.map((item) => {
               const needsReview =
                 item.status === 'closed' &&
@@ -102,13 +102,13 @@ export default function Dashboard() {
                 !reviewedCaseIds.has(item.id)
 
               return (
-                <div key={item.id} className="flex flex-col gap-2">
+                <div key={item.id} className="flex flex-col">
                   <CaseCard caseItem={item} variant="owner" />
                   {needsReview && (
-                    <div className="flex justify-end">
+                    <div className="flex justify-end border-b border-hairline px-4 py-2">
                       <Link
                         to={`/cases/${item.id}`}
-                        className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                        className="inline-flex h-9 min-h-9 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
                         {t('dashboard.rateStudent')}
                       </Link>

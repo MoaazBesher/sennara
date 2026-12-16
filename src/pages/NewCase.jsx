@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell'
+import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import CaseAnalysisCard from '../components/CaseAnalysisCard'
 import CaseInterviewPanel from '../components/CaseInterviewPanel'
@@ -25,7 +26,7 @@ import { mapsUrl, roundPoint } from '../lib/geo'
 export default function NewCase() {
   const navigate = useNavigate()
   const { user, profile } = useAuth()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const descId = useId()
   const descMessageId = `${descId}-message`
 
@@ -204,64 +205,77 @@ export default function NewCase() {
 
   return (
     <AppShell>
-      <div className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink-text text-start">
+      <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center border-b border-hairline bg-canvas/95 px-4 backdrop-blur-sm">
+        <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
           {t('newCase.title')}
         </h1>
+      </header>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-2 text-start">
-            <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-              {t('newCase.caseType')}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {CASE_TYPES.map((item) => {
-                const selected = caseType === item.value
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    disabled={submitting}
-                    aria-pressed={selected}
-                    onClick={() => setCaseType(item.value)}
-                    className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
-                      selected
-                        ? 'border-ink bg-ink text-canvas'
-                        : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
-                    }`}
-                  >
-                    {t(`caseType.${item.value}`)}
-                  </button>
-                )
-              })}
-            </div>
-            {fieldErrors.caseType && (
-              <p role="alert" className="text-xs leading-[1.6] font-medium text-danger">
-                {fieldErrors.caseType}
-              </p>
-            )}
+      <div className="flex items-center gap-3 border-b border-hairline px-4 py-4">
+        <Avatar
+          src={profile?.avatar}
+          name={profile?.name || ''}
+          size={40}
+        />
+        <p className="text-[20px] leading-7 font-normal text-ink-muted text-start">
+          {t('newCase.descriptionPlaceholder')}
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col">
+        <div className="flex flex-col gap-2 border-b border-hairline px-4 py-4 text-start">
+          <span className="text-[15px] leading-5 font-bold text-ink-text">
+            {t('newCase.caseType')}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {CASE_TYPES.map((item) => {
+              const selected = caseType === item.value
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  disabled={submitting}
+                  aria-pressed={selected}
+                  onClick={() => setCaseType(item.value)}
+                  className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
+                    selected
+                      ? 'border-ink bg-ink text-canvas'
+                      : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
+                  }`}
+                >
+                  {t(`caseType.${item.value}`)}
+                </button>
+              )
+            })}
           </div>
-
-          <div className="flex flex-col gap-1">
-            <TextField
-              label={t('newCase.caseTitle')}
-              type="text"
-              maxLength={80}
-              placeholder={t('newCase.titlePlaceholder')}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              error={fieldErrors.title}
-              disabled={submitting}
-            />
-            <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
-              {title.length}/80
+          {fieldErrors.caseType && (
+            <p role="alert" className="text-xs leading-[1.6] font-medium text-danger">
+              {fieldErrors.caseType}
             </p>
-          </div>
+          )}
+        </div>
 
+        <div className="flex flex-col gap-1 border-b border-hairline px-4 py-4">
+          <TextField
+            label={t('newCase.caseTitle')}
+            type="text"
+            maxLength={80}
+            placeholder={t('newCase.titlePlaceholder')}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            error={fieldErrors.title}
+            disabled={submitting}
+          />
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
+            {title.length}/80
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 border-b border-hairline px-4 py-4">
           <div className="flex flex-col gap-1">
             <label
               htmlFor={descId}
-              className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
+              className="text-[15px] leading-5 font-bold text-ink-text text-start"
             >
               {t('newCase.description')}
             </label>
@@ -274,7 +288,9 @@ export default function NewCase() {
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={Boolean(fieldErrors.description) || undefined}
               aria-describedby={fieldErrors.description ? descMessageId : undefined}
-              className={`min-h-[160px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
+              className={`min-h-[140px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-[15px] ${
+                lang === 'ar' ? 'leading-6' : 'leading-5'
+              } text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
                 fieldErrors.description ? 'border-danger' : 'border-hairline'
               }`}
             />
@@ -306,7 +322,9 @@ export default function NewCase() {
               onApplyDescription={setDescription}
             />
           )}
+        </div>
 
+        <div className="flex flex-col gap-4 border-b border-hairline px-4 py-4">
           <PhotoPicker
             photos={photos}
             onChange={(next) => {
@@ -326,7 +344,9 @@ export default function NewCase() {
               onResult={setAnalysisResult}
             />
           )}
+        </div>
 
+        <div className="flex flex-col gap-4 border-b border-hairline px-4 py-4">
           <SelectField
             label={t('newCase.city')}
             value={city}
@@ -380,53 +400,57 @@ export default function NewCase() {
               </div>
             )}
           </div>
+        </div>
 
-          <div className="flex flex-col gap-1 rounded-2xl border border-hairline bg-canvas p-4 text-start">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-semibold text-ink-text">
-                {t('newCase.revealToggle')}
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={revealContact}
-                aria-label={t('newCase.revealToggle')}
-                disabled={submitting}
-                onClick={() => setRevealContact((prev) => !prev)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
-                  revealContact ? 'bg-ink' : 'bg-hairline'
+        <div className="flex flex-col gap-1 border-b border-hairline px-4 py-4 text-start">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[15px] font-bold text-ink-text">
+              {t('newCase.revealToggle')}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={revealContact}
+              aria-label={t('newCase.revealToggle')}
+              disabled={submitting}
+              onClick={() => setRevealContact((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
+                revealContact ? 'bg-ink' : 'bg-hairline'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`inline-block h-5 w-5 rounded-full bg-canvas transition-transform duration-150 ease-out motion-reduce:transition-none ${
+                  revealContact ? 'ltr:translate-x-5 rtl:-translate-x-5' : 'ltr:translate-x-0.5 rtl:-translate-x-0.5'
                 }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`inline-block h-5 w-5 rounded-full bg-canvas transition-transform duration-150 ease-out motion-reduce:transition-none ${
-                    revealContact ? 'ltr:translate-x-5 rtl:-translate-x-5' : 'ltr:translate-x-0.5 rtl:-translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
-            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              {t('newCase.revealNoteOff')}
-            </p>
-            {revealContact && (
-              <p className="text-xs leading-[1.6] font-medium text-ink-text">
-                {t('newCase.revealNoteOn')}
-              </p>
-            )}
+              />
+            </button>
           </div>
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
+            {t('newCase.revealNoteOff')}
+          </p>
+          {revealContact && (
+            <p className="text-xs leading-[1.6] font-medium text-ink-text">
+              {t('newCase.revealNoteOn')}
+            </p>
+          )}
+        </div>
 
+        <div className="flex flex-col gap-3 px-4 py-4">
           <FormError message={submitError} />
 
-          <Button
-            type="submit"
-            loading={submitting}
-            disabled={compressingPhotos}
-            className="w-full md:w-auto"
-          >
-            {t('newCase.submit')}
-          </Button>
-        </form>
-      </div>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              loading={submitting}
+              disabled={compressingPhotos}
+              className="w-full md:w-auto"
+            >
+              {t('newCase.submit')}
+            </Button>
+          </div>
+        </div>
+      </form>
     </AppShell>
   )
 }

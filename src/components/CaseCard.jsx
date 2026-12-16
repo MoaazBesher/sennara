@@ -1,3 +1,4 @@
+import { Inbox, MessageSquare, SendHorizontal } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLang } from '../i18n'
 import { timeAgo } from '../lib/format'
@@ -20,10 +21,12 @@ export default function CaseCard({
   const { lang, t } = useLang()
   const statusInfo = STATUS_BADGES[caseItem.status] || STATUS_BADGES.open
   const caseTypeLabel = t(`caseType.${caseItem.caseType}`)
-  const metaText = `${t(`city.${caseItem.city}`)} · ${caseItem.area} · ${timeAgo(caseItem.createdAt, lang)}`
+  const metaText = `${t(`city.${caseItem.city}`)} · ${caseItem.area} · ${timeAgo(caseItem.createdAt, lang)} · ${caseTypeLabel}`
 
   const isRejected = requestStatus === 'rejected'
   const isBlocked = isRequested || isRejected
+  const hasChat =
+    caseItem.status === 'matched' || caseItem.status === 'in_treatment'
 
   function handleActionClick(e) {
     e.preventDefault()
@@ -33,31 +36,31 @@ export default function CaseCard({
     }
   }
 
+  function handleChatClick(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    navigate(`/chats/chat_${caseItem.id}`)
+  }
+
   return (
-    // Use an overlay Link instead of wrapping the inner button in <a> to keep HTML valid and click targets unambiguous.
-    <div className="relative rounded-2xl">
-      <article className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start transition-colors duration-150 ease-out motion-reduce:transition-none md:hover:bg-card-hover">
+    // Use an overlay Link instead of wrapping inner buttons in <a> to keep HTML valid and click targets unambiguous.
+    <div className="relative border-b border-hairline">
+      <article className="flex flex-col gap-2 px-4 py-3 text-start transition-colors duration-150 ease-out motion-reduce:transition-none md:hover:bg-card-hover">
         <div className="flex items-start justify-between gap-2">
-          {variant === 'feed' ? (
-            <div className="flex min-w-0 items-center gap-2">
-              <div
-                aria-hidden="true"
-                className="h-10 w-10 shrink-0 rounded-full bg-skeleton"
-              />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink-text text-start">
-                  {t('caseCard.anonymous')}
-                </p>
-                <p className="truncate text-xs leading-[1.6] font-medium text-ink-muted text-start">
-                  {metaText}
-                </p>
-              </div>
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              aria-hidden="true"
+              className="h-10 w-10 shrink-0 rounded-full bg-skeleton"
+            />
+            <div className="min-w-0">
+              <p className="text-[15px] leading-5 font-bold text-ink-text text-start">
+                {t('caseCard.anonymous')}
+              </p>
+              <p className="truncate text-[15px] leading-5 text-ink-muted text-start">
+                {metaText}
+              </p>
             </div>
-          ) : (
-            <p className="text-xs leading-[1.6] font-medium text-ink-muted text-start">
-              {metaText}
-            </p>
-          )}
+          </div>
 
           <span
             className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
@@ -66,41 +69,56 @@ export default function CaseCard({
           </span>
         </div>
 
-        <h3 className="line-clamp-2 text-lg leading-[1.5] font-semibold text-ink-text text-start">
+        <h3 className="line-clamp-2 text-[17px] leading-6 font-bold text-ink-text text-start">
           {caseItem.title}
         </h3>
 
-        <p className="line-clamp-3 text-sm leading-[1.7] text-ink-muted text-start">
+        <p
+          className={`line-clamp-3 text-[15px] text-ink-text text-start ${
+            lang === 'en' ? 'leading-5' : 'leading-6'
+          }`}
+        >
           {caseItem.description}
         </p>
 
-        <CasePhotos
-          photos={caseItem.photos}
-          title={caseItem.title}
-          variant="card"
-        />
+        <CasePhotos photos={caseItem.photos} title={caseItem.title} />
 
-        <div className="flex items-center justify-between gap-2 pt-2">
-          <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
-            {caseTypeLabel}
-          </span>
-
+        <div className="flex items-center justify-between gap-2 pt-1">
           {variant === 'feed' && (
             <button
               type="button"
               disabled={isBlocked}
               onClick={handleActionClick}
-              className={`relative z-10 inline-flex h-9 items-center justify-center rounded-pill px-3 text-sm font-semibold transition-[background-color,opacity] duration-150 ease-out disabled:cursor-not-allowed ${
-                isRejected
-                  ? 'bg-skeleton text-ink-muted'
-                  : 'bg-ink text-canvas hover:bg-cta-hover disabled:opacity-50'
+              className={`relative z-10 inline-flex items-center gap-1.5 rounded-pill px-2 py-1 text-[13px] font-medium transition-colors duration-150 ease-out disabled:cursor-not-allowed ${
+                isBlocked
+                  ? 'text-ink-subtle'
+                  : 'cursor-pointer text-ink-muted hover:bg-hover-overlay hover:text-ink-text'
               }`}
             >
-              {isRejected
-                ? t('caseCard.rejected')
-                : isRequested
-                  ? t('caseCard.requested')
-                  : t('caseCard.request')}
+              <SendHorizontal size={18} strokeWidth={1.75} aria-hidden="true" className="rtl:rotate-180" />
+              <span>
+                {isRejected
+                  ? t('caseCard.rejected')
+                  : isRequested
+                    ? t('caseCard.requested')
+                    : t('caseCard.request')}
+              </span>
+            </button>
+          )}
+
+          <span className="inline-flex items-center gap-1.5 px-2 py-1 text-[13px] text-ink-muted">
+            <Inbox size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{Number(caseItem.requestCount ?? 0)}</span>
+          </span>
+
+          {hasChat && (
+            <button
+              type="button"
+              onClick={handleChatClick}
+              className="relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-pill px-2 py-1 text-[13px] font-medium text-ink-muted transition-colors duration-150 ease-out hover:bg-hover-overlay hover:text-ink-text"
+            >
+              <MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t('caseDetail.openChat')}</span>
             </button>
           )}
         </div>
@@ -109,7 +127,7 @@ export default function CaseCard({
       <Link
         to={`/cases/${caseItem.id}`}
         aria-label={caseItem.title}
-        className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
       />
     </div>
   )

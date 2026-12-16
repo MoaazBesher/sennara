@@ -290,52 +290,50 @@ export default function ChatRoom() {
 
   return (
     <AppShell>
-      <div className="flex h-[calc(100dvh-7.5rem)] flex-col overflow-hidden rounded-2xl border border-hairline bg-surface md:h-[calc(100dvh-8rem)]">
-        <div className="flex flex-col gap-1 border-b border-hairline bg-surface px-4 py-3 text-start">
-          <div className="flex items-center justify-between gap-2">
-            <Link
-              to="/chats"
-              className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-sm font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              <ChevronLeft
-                size={20}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="rtl:rotate-180"
-              />
-              <span>{t('common.back')}</span>
-            </Link>
-          </div>
+      <div className="flex h-[calc(100dvh-53px-4.5rem)] flex-col overflow-hidden bg-canvas md:h-dvh">
+        <header className="flex items-center gap-3 border-b border-hairline bg-canvas/95 px-2 py-2 text-start backdrop-blur-sm">
+          <Link
+            to="/chats"
+            aria-label={t('common.back')}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <ChevronLeft
+              size={20}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="rtl:rotate-180"
+            />
+          </Link>
 
           {loading ? (
-            <div className="flex flex-col gap-1">
-              <div className="h-6 w-32 rounded-xl bg-skeleton animate-pulse" />
+            <div className="flex flex-1 flex-col gap-1">
+              <div className="h-5 w-32 rounded-xl bg-skeleton animate-pulse" />
               <div className="h-4 w-48 rounded-xl bg-skeleton animate-pulse" />
             </div>
           ) : (
-            <div className="flex items-center gap-4">
-              <Avatar src={otherAvatar} name={otherName} size={56} />
-              <div className="min-w-0 flex flex-col gap-1">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Avatar src={otherAvatar} name={otherName} size={40} />
+              <div className="min-w-0 flex flex-col">
                 {user?.uid === chat?.patientId && otherId ? (
                   <Link
                     to={`/u/${otherId}`}
-                    className="text-xl leading-[1.45] font-bold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="truncate text-[20px] leading-6 font-bold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     {otherName}
                   </Link>
                 ) : (
-                  <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+                  <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
                     {otherName}
-                  </h2>
+                  </h1>
                 )}
                 {caseItem && (
                   <Link
                     to={`/cases/${caseItem.id}`}
-                    className="inline-flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="inline-flex items-center gap-2 text-[13px] font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <span className="truncate">{caseItem.title}</span>
                     <span
-                      className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
+                      className={`inline-flex h-5 shrink-0 items-center rounded-pill px-2.5 text-xs font-semibold ${statusInfo.className}`}
                     >
                       {t(statusInfo.labelKey)}
                     </span>
@@ -344,7 +342,7 @@ export default function ChatRoom() {
               </div>
             </div>
           )}
-        </div>
+        </header>
 
         <div className="relative flex flex-1 flex-col overflow-hidden bg-canvas">
           <div

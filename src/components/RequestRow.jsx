@@ -48,7 +48,7 @@ export default function RequestRow({
   }, [request?.studentId])
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start">
+    <div className="flex flex-col gap-2 border-b border-hairline-subtle py-3 text-start last:border-b-0">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar src={studentAvatar} name={request.studentName} size={40} />

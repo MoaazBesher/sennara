@@ -2,10 +2,10 @@ export default function CaseCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4"
+      className="flex flex-col gap-2 border-b border-hairline px-4 py-3"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <div className="h-10 w-10 shrink-0 rounded-full bg-skeleton animate-pulse" />
           <div className="flex flex-col gap-1">
             <div className="h-4 w-24 rounded-xl bg-skeleton animate-pulse" />
@@ -15,13 +15,13 @@ export default function CaseCardSkeleton() {
         <div className="h-6 w-16 rounded-pill bg-skeleton animate-pulse" />
       </div>
 
-      <div className="h-6 w-3/4 rounded-xl bg-skeleton animate-pulse" />
+      <div className="h-5 w-3/4 rounded-xl bg-skeleton animate-pulse" />
       <div className="h-4 w-full rounded-xl bg-skeleton animate-pulse" />
       <div className="h-4 w-5/6 rounded-xl bg-skeleton animate-pulse" />
 
       <div className="flex items-center justify-between pt-2">
-        <div className="h-6 w-16 rounded-pill bg-skeleton animate-pulse" />
-        <div className="h-9 w-16 rounded-pill bg-skeleton animate-pulse" />
+        <div className="h-5 w-20 rounded-pill bg-skeleton animate-pulse" />
+        <div className="h-5 w-10 rounded-pill bg-skeleton animate-pulse" />
       </div>
     </div>
   )

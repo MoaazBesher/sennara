@@ -115,25 +115,27 @@ export default function Offers() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4">
-        <h1 className="text-2xl leading-[1.35] font-bold text-ink-text text-start">
-          {t('offers.title')}
-        </h1>
+      <div className="flex flex-col">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center border-b border-hairline bg-canvas/95 px-4 backdrop-blur-sm">
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+            {t('offers.title')}
+          </h1>
+        </header>
 
         <FormError message={error} />
 
         {loading ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             <CaseCardSkeleton />
             <CaseCardSkeleton />
             <CaseCardSkeleton />
           </div>
         ) : sortedRows.length === 0 ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-3 px-4 py-12 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Users size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink-text">
+            <p className="text-[15px] font-semibold text-ink-text">
               {t('offers.empty')}
             </p>
             <Button variant="secondary" disabled>
@@ -141,8 +143,8 @@ export default function Offers() {
             </Button>
           </div>
         ) : showOnlyNearest ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm leading-[1.7] text-ink-muted text-start">
+          <div className="flex flex-col">
+            <p className="border-b border-hairline px-4 py-3 text-[15px] leading-6 text-ink-muted text-start">
               {t('offers.nearestOnly', {
                 name: nearestRow.offer.student?.name || t('offerCard.defaultStudent'),
                 distance: nearestDistance,
@@ -155,7 +157,7 @@ export default function Offers() {
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             {sortedRows.map((row) => (
               <OfferCard
                 key={row.offer.id}
@@ -166,7 +168,7 @@ export default function Offers() {
             ))}
 
             {hasMore && (
-              <div className="pt-2">
+              <div className="px-4 py-4">
                 <Button
                   variant="secondary"
                   loading={loadingMore}

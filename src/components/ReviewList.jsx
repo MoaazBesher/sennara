@@ -16,11 +16,11 @@ export default function ReviewList({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {reviews.map((review) => (
         <article
           key={review.id}
-          className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start"
+          className="flex flex-col gap-2 border-b border-hairline-subtle py-3 text-start last:border-b-0"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-ink-text">

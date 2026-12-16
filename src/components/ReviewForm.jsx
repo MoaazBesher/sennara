@@ -50,8 +50,8 @@ export default function ReviewForm({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
-      <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+    <section className="flex flex-col gap-4 border-b border-hairline px-4 py-4 text-start">
+      <h2 className="text-[20px] leading-6 font-bold text-ink-text">
         {t('reviewForm.title')}
       </h2>
 

@@ -12,7 +12,7 @@ export default function CasePhotos({ photos, title }) {
 
   if (validPhotos.length === 1) {
     return (
-      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-skeleton">
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-skeleton">
         <img
           src={validPhotos[0].data}
           alt={t('photos.caseAlt', { title, index: 1 })}

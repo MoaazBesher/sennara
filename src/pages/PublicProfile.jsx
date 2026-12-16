@@ -94,11 +94,12 @@ export default function PublicProfile() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4 text-start">
-        <div>
+      <div className="flex flex-col text-start">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center gap-1 border-b border-hairline bg-canvas/95 px-2 backdrop-blur-sm">
           <Link
             to={backPath}
-            className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+            aria-label={t('common.back')}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             <ChevronLeft
               size={20}
@@ -106,12 +107,14 @@ export default function PublicProfile() {
               aria-hidden="true"
               className="rtl:rotate-180"
             />
-            <span>{t('common.back')}</span>
           </Link>
-        </div>
+          <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+            {student ? student.name : t('common.back')}
+          </h1>
+        </header>
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <div className="flex flex-col gap-4 border-b border-hairline px-4 py-4">
             <div className="flex items-center gap-4">
               <div className="h-24 w-24 shrink-0 rounded-full bg-skeleton animate-pulse" />
               <div className="flex flex-col gap-2">
@@ -125,10 +128,12 @@ export default function PublicProfile() {
             </div>
           </div>
         ) : error ? (
-          <FormError message={error} />
+          <div className="px-4 py-4">
+            <FormError message={error} />
+          </div>
         ) : notFound || !student ? (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-6">
-            <p className="text-base font-semibold text-ink-text">
+          <div className="flex flex-col items-start gap-4 border-b border-hairline px-4 py-6">
+            <p className="text-[15px] font-semibold text-ink-text">
               {t('publicProfile.notFound')}
             </p>
             <Link
@@ -140,7 +145,7 @@ export default function PublicProfile() {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-6 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+            <div className="flex flex-col gap-5 border-b border-hairline px-4 py-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Avatar
                   src={student.avatar}
@@ -148,10 +153,10 @@ export default function PublicProfile() {
                   size={96}
                 />
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
+                  <h2 className="text-[20px] leading-6 font-bold text-ink-text">
                     {student.name}
-                  </h1>
-                  <p className="text-sm leading-[1.7] text-ink-muted">
+                  </h2>
+                  <p className="text-[15px] leading-5 text-ink-muted">
                     {student.faculty} · {student.university} · {t('common.year', { year: student.year })}
                   </p>
                 </div>
@@ -205,15 +210,15 @@ export default function PublicProfile() {
                 )}
 
               {student.bio && (
-                <p className="text-base leading-[1.75] text-ink-text whitespace-pre-line">
+                <p className="text-[15px] leading-6 text-ink-text whitespace-pre-line">
                   {student.bio}
                 </p>
               )}
             </div>
 
             {visibleReviews.length > 0 && (
-              <section className="flex flex-col gap-4">
-                <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+              <section className="flex flex-col gap-2 border-b border-hairline px-4 py-4">
+                <h2 className="text-[20px] leading-6 font-bold text-ink-text">
                   {t('publicProfile.reviewsHeading')}
                 </h2>
                 <ReviewList

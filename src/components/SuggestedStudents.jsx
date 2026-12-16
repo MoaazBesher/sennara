@@ -151,10 +151,10 @@ export default function SuggestedStudents({ caseItem }) {
     : ''
 
   return (
-    <section className="flex flex-col gap-2 text-start">
+    <section className="flex flex-col gap-2 border-b border-hairline px-4 py-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+          <h2 className="text-[20px] leading-6 font-bold text-ink-text">
             {t('suggested.title')}
           </h2>
           {aiResult && <AiBadge />}
@@ -220,12 +220,12 @@ export default function SuggestedStudents({ caseItem }) {
       )}
 
       {loading ? (
-        <div className="flex flex-col gap-2 pt-2">
+        <div className="flex flex-col pt-2">
           {[0, 1, 2].map((idx) => (
             <div
               key={idx}
               aria-hidden="true"
-              className="flex items-center gap-3 rounded-xl border border-hairline bg-surface p-3"
+              className="flex items-center gap-3 border-b border-hairline-subtle py-3 last:border-b-0"
             >
               <div className="h-10 w-10 shrink-0 rounded-full bg-skeleton animate-pulse" />
               <div className="flex flex-1 flex-col gap-1">
@@ -263,7 +263,7 @@ export default function SuggestedStudents({ caseItem }) {
                 <Link
                   key={studentId}
                   to={`/u/${studentId}`}
-                  className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface p-3 min-h-11 transition-colors duration-150 ease-out hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                  className="flex items-center gap-3 border-b border-hairline-subtle py-3 last:border-b-0 min-h-11 transition-colors duration-150 ease-out hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                 >
                   <Avatar src={student.avatar} name={student.name} size={40} />
                   <div className="min-w-0 flex-1 flex flex-col gap-0.5 text-start">

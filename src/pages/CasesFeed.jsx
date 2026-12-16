@@ -311,7 +311,7 @@ export default function CasesFeed() {
         />
         {reason &&
           (isAiReason ? (
-            <p className="mt-1 inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-ink-text">
+            <p className="border-b border-hairline-subtle px-4 py-1.5 inline-flex w-full items-center gap-1 line-clamp-1 text-[13px] font-medium text-ink-text">
               <Sparkles
                 size={12}
                 strokeWidth={1.75}
@@ -321,7 +321,7 @@ export default function CasesFeed() {
               <span className="truncate">{reason}</span>
             </p>
           ) : (
-            <p className="mt-1 line-clamp-1 text-xs leading-[1.6] font-medium text-ink-muted">
+            <p className="border-b border-hairline-subtle px-4 py-1.5 line-clamp-1 text-[13px] font-medium text-ink-muted">
               {reason}
             </p>
           ))}
@@ -347,164 +347,173 @@ export default function CasesFeed() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4 text-start">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-            {t('feed.title')}
-          </h1>
-          <p className="text-sm leading-[1.7] text-ink-muted">
-            {t('feed.subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-col text-start">
+        <div className="sticky top-[53px] z-20 border-b border-hairline bg-canvas md:top-0">
+          <div className="flex h-[53px] items-center justify-between gap-2 px-4">
+            <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+              {t('feed.title')}
+            </h1>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+            {showAiButton && (
+              <AiButton
+                label={t('ai.feedButton')}
+                running={aiLoading}
+                disabled={aiButtonDisabled}
+                title={activeListCount === 0 ? t('feed.aiDisabledTitle') : undefined}
+                onClick={handleAiSort}
+              />
+            )}
+          </div>
+
           <div
             role="tablist"
             aria-label={t('feed.tabsLabel')}
-            className="inline-flex w-full rounded-pill border border-hairline bg-skeleton p-1 sm:w-auto"
+            className="flex border-t border-hairline-subtle"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'matched'}
               onClick={() => setActiveTab('matched')}
-              className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
+              className={`relative flex h-12 flex-1 cursor-pointer items-center justify-center text-[15px] transition-colors duration-150 ease-out hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset ${
                 activeTab === 'matched'
-                  ? 'bg-surface text-ink-text'
-                  : 'text-ink-muted hover:text-ink-text'
+                  ? 'font-bold text-ink-text'
+                  : 'font-medium text-ink-muted'
               }`}
             >
-              {t('feed.tabMatched')}
+              <span>{t('feed.tabMatched')}</span>
+              {activeTab === 'matched' && (
+                <span aria-hidden="true" className="absolute bottom-0 h-[2px] w-16 rounded-full bg-ink-text" />
+              )}
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'all'}
               onClick={() => setActiveTab('all')}
-              className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
+              className={`relative flex h-12 flex-1 cursor-pointer items-center justify-center text-[15px] transition-colors duration-150 ease-out hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset ${
                 activeTab === 'all'
-                  ? 'bg-surface text-ink-text'
-                  : 'text-ink-muted hover:text-ink-text'
+                  ? 'font-bold text-ink-text'
+                  : 'font-medium text-ink-muted'
               }`}
             >
-              {t('feed.tabAll')}
+              <span>{t('feed.tabAll')}</span>
+              {activeTab === 'all' && (
+                <span aria-hidden="true" className="absolute bottom-0 h-[2px] w-16 rounded-full bg-ink-text" />
+              )}
             </button>
           </div>
-
-          {showAiButton && (
-            <AiButton
-              label={t('ai.feedButton')}
-              running={aiLoading}
-              disabled={aiButtonDisabled}
-              title={activeListCount === 0 ? t('feed.aiDisabledTitle') : undefined}
-              onClick={handleAiSort}
-            />
-          )}
         </div>
 
         <AiProgress running={aiLoading} />
 
-        {aiLoading && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-xs leading-[1.6] font-medium text-ink-muted"
-          >
-            {aiSlow
-              ? `${t('ai.feedStatus')} ${t('ai.slowClause')}`
-              : t('ai.feedStatus')}
+        <div className="flex flex-col gap-3 border-b border-hairline px-4 py-3">
+          <p className="text-[13px] leading-5 text-ink-muted">
+            {t('feed.subtitle')}
           </p>
-        )}
 
-        {!loading && activeListCount === 0 && (
-          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-            {t('feed.noSuggestions')}
-          </p>
-        )}
+          {aiLoading && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-xs leading-[1.6] font-medium text-ink-muted"
+            >
+              {aiSlow
+                ? `${t('ai.feedStatus')} ${t('ai.slowClause')}`
+                : t('ai.feedStatus')}
+            </p>
+          )}
 
-        {activeFallback && (
-          <p
-            role="status"
-            className="text-xs leading-[1.6] font-medium text-ink-muted"
-          >
-            {activeFallback}
-          </p>
-        )}
+          {!loading && activeListCount === 0 && (
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
+              {t('feed.noSuggestions')}
+            </p>
+          )}
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={selectedType === ''}
-            onClick={() => setSelectedType('')}
-            className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
-              selectedType === ''
-                ? 'border-ink bg-ink text-canvas'
-                : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
-            }`}
-          >
-            {t('feed.allTypes')}
-          </button>
-          {CASE_TYPES.map((item) => {
-            const active = selectedType === item.value
-            return (
-              <button
-                key={item.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedType(item.value)}
-                className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
-                  active
-                    ? 'border-ink bg-ink text-canvas'
-                    : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
-                }`}
-              >
-                {t(`caseType.${item.value}`)}
-              </button>
-            )
-          })}
-        </div>
+          {activeFallback && (
+            <p
+              role="status"
+              className="text-xs leading-[1.6] font-medium text-ink-muted"
+            >
+              {activeFallback}
+            </p>
+          )}
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <SelectField
-            label={t('feed.cityLabel')}
-            value={selectedCity}
-            onChange={(e) => setSelectedCity(e.target.value)}
-          >
-            <option value="">{t('feed.allCities')}</option>
-            {CITIES.map((item) => (
-              <option key={item.value} value={item.value}>
-                {t(`city.${item.value}`)}
-              </option>
-            ))}
-          </SelectField>
-
-          <TextField
-            label={t('feed.searchLabel')}
-            type="search"
-            placeholder={t('feed.searchPlaceholder')}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-        </div>
-
-        {isFiltered && (
-          <div className="flex justify-start">
-            <Button variant="ghost" onClick={clearFilters}>
-              {t('feed.clearFilters')}
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={selectedType === ''}
+              onClick={() => setSelectedType('')}
+              className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
+                selectedType === ''
+                  ? 'border-ink bg-ink text-canvas'
+                  : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
+              }`}
+            >
+              {t('feed.allTypes')}
+            </button>
+            {CASE_TYPES.map((item) => {
+              const active = selectedType === item.value
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedType(item.value)}
+                  className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
+                    active
+                      ? 'border-ink bg-ink text-canvas'
+                      : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
+                  }`}
+                >
+                  {t(`caseType.${item.value}`)}
+                </button>
+              )
+            })}
           </div>
-        )}
 
-        <FormError message={error} />
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <SelectField
+              label={t('feed.cityLabel')}
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+            >
+              <option value="">{t('feed.allCities')}</option>
+              {CITIES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(`city.${item.value}`)}
+                </option>
+              ))}
+            </SelectField>
+
+            <TextField
+              label={t('feed.searchLabel')}
+              type="search"
+              placeholder={t('feed.searchPlaceholder')}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </div>
+
+          {isFiltered && (
+            <div className="flex justify-start">
+              <Button variant="ghost" onClick={clearFilters}>
+                {t('feed.clearFilters')}
+              </Button>
+            </div>
+          )}
+
+          <FormError message={error} />
+        </div>
 
         {loading ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             <CaseCardSkeleton />
             <CaseCardSkeleton />
             <CaseCardSkeleton />
           </div>
         ) : cases.length === 0 ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
@@ -524,7 +533,7 @@ export default function CasesFeed() {
           </div>
         ) : activeTab === 'all' ? (
           displayedAllCases.length === 0 ? (
-            <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+            <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-8 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
                 <Search size={24} strokeWidth={1.75} aria-hidden="true" />
               </div>
@@ -536,9 +545,9 @@ export default function CasesFeed() {
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col">
               {allAiResult && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 border-b border-hairline px-4 py-2">
                   <h2 className="text-[13px] font-semibold text-ink-text text-start">
                     {t('feed.aiOrdered')}
                   </h2>
@@ -554,7 +563,7 @@ export default function CasesFeed() {
               )}
 
               <div
-                className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''} ${
+                className={`flex flex-col ${aiLoading ? 'opacity-60' : ''} ${
                   allAiResult ? 'ai-rise' : ''
                 }`}
               >
@@ -565,13 +574,13 @@ export default function CasesFeed() {
               </div>
 
               {allAiResult && (
-                <p className="text-xs leading-[1.6] font-medium text-ink-muted">
+                <p className="border-b border-hairline px-4 py-2 text-xs leading-[1.6] font-medium text-ink-muted">
                   {t('ai.honesty')}
                 </p>
               )}
 
               {hasMore && (
-                <div className="flex justify-center pt-2">
+                <div className="flex justify-center py-4">
                   <Button
                     variant="secondary"
                     loading={loadingMore}
@@ -584,7 +593,7 @@ export default function CasesFeed() {
             </div>
           )
         ) : rankedRows.length === 0 ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
@@ -600,14 +609,14 @@ export default function CasesFeed() {
         ) : (
           <div className="flex flex-col">
             {!nearby && nearestLine && (
-              <p className="mb-2 text-xs leading-[1.6] font-medium text-ink-muted">
+              <p className="border-b border-hairline px-4 py-2 text-xs leading-[1.6] font-medium text-ink-muted">
                 {nearestLine}
               </p>
             )}
 
             {topRows.length > 0 && (
               <>
-                <div className="mb-2 flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 border-b border-hairline px-4 py-2">
                   <h2 className="text-[13px] font-semibold text-ink-text text-start">
                     {matchedAiResult ? t('feed.aiOrdered') : t('feed.nearestToYou')}
                   </h2>
@@ -624,7 +633,7 @@ export default function CasesFeed() {
                 </div>
 
                 <div
-                  className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''} ${
+                  className={`flex flex-col ${aiLoading ? 'opacity-60' : ''} ${
                     matchedAiResult ? 'ai-rise' : ''
                   }`}
                 >
@@ -640,7 +649,7 @@ export default function CasesFeed() {
                 </div>
 
                 {matchedAiResult && (
-                  <p className="mt-2 text-xs leading-[1.6] font-medium text-ink-muted">
+                  <p className="border-b border-hairline px-4 py-2 text-xs leading-[1.6] font-medium text-ink-muted">
                     {t('ai.honesty')}
                   </p>
                 )}
@@ -649,10 +658,10 @@ export default function CasesFeed() {
 
             {restRows.length > 0 && (
               <>
-                <h2 className="mt-6 mb-2 border-t border-hairline pt-4 text-[13px] font-semibold text-ink-muted text-start">
+                <h2 className="border-b border-hairline px-4 py-2 text-[13px] font-semibold text-ink-muted text-start">
                   {t('feed.restCases')}
                 </h2>
-                <div className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''}`}>
+                <div className={`flex flex-col ${aiLoading ? 'opacity-60' : ''}`}>
                   {restRows.map(({ caseItem, match }) =>
                     renderCase(caseItem, distanceReason(match), false)
                   )}
@@ -661,7 +670,7 @@ export default function CasesFeed() {
             )}
 
             {hasMore && (
-              <div className="flex justify-center pt-4">
+              <div className="flex justify-center py-4">
                 <Button
                   variant="secondary"
                   loading={loadingMore}

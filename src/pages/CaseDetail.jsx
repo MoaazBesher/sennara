@@ -426,24 +426,36 @@ export default function CaseDetail() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-4 text-start">
-        <div>
-          <Link
-            to={backPath}
-            className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
-          >
-            <ChevronLeft
-              size={20}
-              strokeWidth={1.75}
-              aria-hidden="true"
-              className="rtl:rotate-180"
-            />
-            <span>{t('common.back')}</span>
-          </Link>
-        </div>
+      <div className="flex flex-col text-start">
+        <header className="sticky top-[53px] md:top-0 z-20 flex h-[53px] items-center justify-between gap-2 border-b border-hairline bg-canvas/95 px-2 backdrop-blur-sm">
+          <div className="flex min-w-0 items-center gap-1">
+            <Link
+              to={backPath}
+              aria-label={t('common.back')}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+            >
+              <ChevronLeft
+                size={20}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="rtl:rotate-180"
+              />
+            </Link>
+            <h1 className="truncate text-[20px] leading-6 font-bold text-ink-text">
+              {caseItem ? caseItem.title : t('common.back')}
+            </h1>
+          </div>
+          {caseItem && (
+            <span
+              className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
+            >
+              {t(statusInfo.labelKey)}
+            </span>
+          )}
+        </header>
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <div className="flex flex-col gap-4 border-b border-hairline px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="h-6 w-20 rounded-pill bg-skeleton animate-pulse" />
               <div className="h-6 w-20 rounded-pill bg-skeleton animate-pulse" />
@@ -453,39 +465,47 @@ export default function CaseDetail() {
             <div className="h-24 w-full rounded-xl bg-skeleton animate-pulse" />
           </div>
         ) : loadError ? (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <div className="flex flex-col items-start gap-4 border-b border-hairline px-4 py-4">
             <FormError message={loadError} />
             <Button variant="secondary" onClick={loadDetail}>
               {t('common.tryAgain')}
             </Button>
           </div>
         ) : notFound ? (
-          <div className="rounded-2xl border border-hairline bg-surface p-6 text-center">
-            <p className="text-base font-semibold text-ink-text">
+          <div className="border-b border-hairline px-4 py-8 text-center">
+            <p className="text-[15px] font-semibold text-ink-text">
               {t('caseDetail.notFound')}
             </p>
           </div>
         ) : caseItem ? (
           <>
-            <article className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <article className="flex flex-col gap-3 border-b border-hairline px-4 py-4">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
                   {caseTypeLabel}
                 </span>
-                <span
-                  className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
-                >
-                  {t(statusInfo.labelKey)}
+                <span className="text-[13px] font-medium text-ink-muted">
+                  {t(`city.${caseItem.city}`)} · {caseItem.area} · {timeAgo(caseItem.createdAt, lang)}
                 </span>
               </div>
 
-              <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
+              <h2 className="text-[20px] leading-6 font-bold text-ink-text">
                 {caseItem.title}
-              </h1>
+              </h2>
 
-              <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-                {t(`city.${caseItem.city}`)} · {caseItem.area} · {timeAgo(caseItem.createdAt, lang)}
+              <p
+                className={`text-[15px] ${
+                  lang === 'ar' ? 'leading-6' : 'leading-5'
+                } text-ink-text whitespace-pre-line`}
+              >
+                {caseItem.description}
               </p>
+
+              <CasePhotos
+                photos={caseItem.photos}
+                title={caseItem.title}
+                variant="detail"
+              />
 
               {mapPoint && (
                 <div className="flex flex-col gap-2">
@@ -495,7 +515,7 @@ export default function CaseDetail() {
                         href={mapHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                        className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
                         {t('caseDetail.viewOnMap')}
                       </a>
@@ -513,18 +533,8 @@ export default function CaseDetail() {
                 </div>
               )}
 
-              <CasePhotos
-                photos={caseItem.photos}
-                title={caseItem.title}
-                variant="detail"
-              />
-
-              <p className="text-base leading-[1.75] text-ink-text whitespace-pre-line">
-                {caseItem.description}
-              </p>
-
               {isOwner ? (
-                <div className="flex flex-col gap-3 border-t border-hairline-subtle pt-4">
+                <div className="flex flex-col gap-3 border-t border-hairline-subtle pt-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${
@@ -538,7 +548,7 @@ export default function CaseDetail() {
                         : t('caseDetail.contactHidden')}
                     </span>
                   </div>
-                  <p className="text-sm leading-[1.7] text-ink-text">
+                  <p className="text-[15px] leading-5 text-ink-text">
                     {caseItem.contactRevealed
                       ? t('caseDetail.contactRevealedDesc')
                       : t('caseDetail.contactHiddenDesc')}
@@ -565,27 +575,27 @@ export default function CaseDetail() {
               ) : isAcceptedStudent &&
                 caseItem.contactRevealed === true &&
                 casePrivate?.revealed === true ? (
-                <div className="border-t border-line pt-4">
+                <div className="border-t border-hairline-subtle pt-3">
                   <ContactPanel casePrivate={casePrivate} />
                 </div>
               ) : (
-                <div className="flex items-start gap-2 border-t border-line pt-4">
+                <div className="flex items-start gap-2 border-t border-hairline-subtle pt-3">
                   <div
                     aria-hidden="true"
                     className="h-10 w-10 shrink-0 rounded-full bg-skeleton"
                   />
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-ink-text">
+                    <span className="text-[15px] font-bold text-ink-text">
                       {t('caseCard.anonymous')}
                     </span>
-                    <span className="text-xs leading-[1.6] font-medium text-ink-muted">
+                    <span className="text-[13px] font-medium text-ink-muted">
                       {t('caseDetail.anonNote')}
                     </span>
                   </div>
                 </div>
               )}
               {canOpenChat && (
-                <div className="flex flex-col gap-2 border-t border-hairline-subtle pt-4">
+                <div className="flex flex-col gap-2 border-t border-hairline-subtle pt-3">
                   <FormError message={chatError} />
                   <div>
                     <Button
@@ -602,25 +612,27 @@ export default function CaseDetail() {
             </article>
 
             {ANALYSIS_ENABLED && isOwner && caseItem.photos?.length > 0 && (
-              <CaseAnalysisCard
-                caseId={caseItem.id}
-                photo={caseItem.photos[0].data}
-                description={caseItem.description}
-                caseType={caseItem.caseType}
-                initialAnalysis={caseAnalysis}
-                onResult={async (res) => {
-                  setCaseAnalysis(res)
-                  if (res) {
-                    try {
-                      await saveCaseAnalysis(caseItem.id, res)
-                    } catch (err) {
-                      if (import.meta.env.DEV) {
-                        console.error('Failed to save case analysis:', err)
+              <div className="border-b border-hairline px-4 py-4">
+                <CaseAnalysisCard
+                  caseId={caseItem.id}
+                  photo={caseItem.photos[0].data}
+                  description={caseItem.description}
+                  caseType={caseItem.caseType}
+                  initialAnalysis={caseAnalysis}
+                  onResult={async (res) => {
+                    setCaseAnalysis(res)
+                    if (res) {
+                      try {
+                        await saveCaseAnalysis(caseItem.id, res)
+                      } catch (err) {
+                        if (import.meta.env.DEV) {
+                          console.error('Failed to save case analysis:', err)
+                        }
                       }
                     }
-                  }
-                }}
-              />
+                  }}
+                />
+              </div>
             )}
 
             {isOwner && (
@@ -642,23 +654,23 @@ export default function CaseDetail() {
               caseItem.status === 'closed' &&
               caseItem.acceptedStudentId && (
                 existingReview ? (
-                  <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
+                  <section className="flex flex-col gap-2 border-b border-hairline px-4 py-4 text-start">
                     {justSubmittedReview && (
                       <p className="text-sm font-semibold text-success">
                         {t('caseDetail.reviewSaved')}
                       </p>
                     )}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-ink-text">
+                      <span className="text-[15px] font-bold text-ink-text">
                         {resolveReviewByline(existingReview, caseItem)}
                       </span>
-                      <span className="text-xs leading-[1.6] font-medium text-ink-muted">
+                      <span className="text-[13px] font-medium text-ink-muted">
                         {timeAgo(existingReview.createdAt, lang)}
                       </span>
                     </div>
                     <StarRating value={existingReview.rating} readOnly />
                     {existingReview.comment && (
-                      <p className="text-sm leading-[1.7] text-ink-text">
+                      <p className="text-[15px] leading-6 text-ink-text">
                         {existingReview.comment}
                       </p>
                     )}
@@ -683,15 +695,15 @@ export default function CaseDetail() {
               <>
                 {studentRequest?.status === 'accepted' ? (
                   !(caseItem.contactRevealed === true && casePrivate?.revealed === true) ? (
-                    <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-                      <p className="text-sm leading-[1.7] text-ink-muted">
+                    <section className="border-b border-hairline px-4 py-4">
+                      <p className="text-[15px] leading-6 text-ink-muted">
                         {t('caseDetail.acceptedHiddenContact')}
                       </p>
                     </section>
                   ) : null
                 ) : studentRequest?.status === 'pending' ? (
-                  <section className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-                    <p className="text-sm leading-[1.7] text-ink-muted">
+                  <section className="flex flex-col items-start gap-4 border-b border-hairline px-4 py-4">
+                    <p className="text-[15px] leading-6 text-ink-muted">
                       {t('caseDetail.requestSent')}
                     </p>
                     <Button variant="primary" disabled>
@@ -699,13 +711,13 @@ export default function CaseDetail() {
                     </Button>
                   </section>
                 ) : studentRequest?.status === 'rejected' ? (
-                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-                    <p className="text-sm leading-[1.7] text-ink-muted">
+                  <section className="border-b border-hairline px-4 py-4">
+                    <p className="text-[15px] leading-6 text-ink-muted">
                       {t('caseDetail.requestRejected')}
                     </p>
                   </section>
                 ) : caseItem.status === 'open' ? (
-                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                  <section className="border-b border-hairline px-4 py-4">
                     {!showRequestForm ? (
                       <Button
                         variant="primary"
@@ -721,7 +733,7 @@ export default function CaseDetail() {
                         <div className="flex flex-col gap-1">
                           <label
                             htmlFor={noteId}
-                            className="text-sm leading-[1.7] font-semibold text-ink-text"
+                            className="text-[15px] leading-5 font-bold text-ink-text"
                           >
                             {t('caseDetail.noteToPatient')}
                           </label>
@@ -732,7 +744,7 @@ export default function CaseDetail() {
                             placeholder={t('caseDetail.notePlaceholder')}
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
-                            className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
+                            className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-[15px] leading-6 text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
                           />
                           <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
                             {note.length}/300
@@ -761,8 +773,8 @@ export default function CaseDetail() {
                     )}
                   </section>
                 ) : (
-                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
-                    <p className="text-sm leading-[1.7] text-ink-muted">
+                  <section className="border-b border-hairline px-4 py-4">
+                    <p className="text-[15px] leading-6 text-ink-muted">
                       {t('caseDetail.notOpenForRequests')}
                     </p>
                   </section>
@@ -771,26 +783,26 @@ export default function CaseDetail() {
             )}
 
             {isOwner && (
-              <section className="flex flex-col gap-4">
+              <section className="flex flex-col gap-3 border-b border-hairline px-4 py-4">
                 {['matched', 'in_treatment', 'closed'].includes(caseItem.status) &&
                   acceptedRequest && (
-                    <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                    <div className="flex flex-col gap-1 border-b border-hairline-subtle pb-3">
                       <span
                         className={`inline-flex h-6 w-fit items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                       >
                         {t(statusInfo.labelKey)}
                       </span>
-                      <p className="text-base font-semibold text-ink-text">
+                      <p className="text-[15px] font-bold text-ink-text">
                         {acceptedRequest.studentName}
                       </p>
-                      <p className="text-xs leading-[1.6] font-medium text-ink-muted">
+                      <p className="text-[13px] font-medium text-ink-muted">
                         {acceptedRequest.studentFaculty} ·{' '}
                         {t('common.year', { year: acceptedRequest.studentYear })}
                       </p>
                     </div>
                   )}
 
-                <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+                <h2 className="text-[20px] leading-6 font-bold text-ink-text">
                   {t('caseDetail.requestsHeading', {
                     count: caseItem.requestCount ?? requests.length,
                   })}
@@ -803,16 +815,16 @@ export default function CaseDetail() {
                 )}
 
                 {requests.length === 0 ? (
-                  <div className="rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
-                    <p className="text-base font-semibold text-ink-text">
+                  <div className="py-2 text-start">
+                    <p className="text-[15px] font-semibold text-ink-text">
                       {t('caseDetail.noRequests')}
                     </p>
-                    <p className="mt-1 text-xs leading-[1.6] font-medium text-ink-muted">
+                    <p className="mt-1 text-[13px] font-medium text-ink-muted">
                       {caseTypeLabel} · {t(`city.${caseItem.city}`)}
                     </p>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-4">
+                  <div className="flex flex-col">
                     {requests.map((req) => (
                       <RequestRow
                         key={req.id}
@@ -838,23 +850,23 @@ export default function CaseDetail() {
             )}
 
             {isOwner && (
-              <section className="flex flex-col gap-3 text-start">
+              <section className="flex flex-col gap-3 border-b border-hairline px-4 py-4 text-start">
                 {caseItem.status === 'open' ? (
                   <>
-                    <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
+                    <h2 className="text-[20px] leading-6 font-bold text-ink-text">
                       {t('caseDetail.availableStudents')}
                     </h2>
                     {loadingCaseOffers ? (
-                      <div className="flex flex-col gap-3">
-                        <div className="h-24 w-full rounded-2xl bg-skeleton animate-pulse" />
-                        <div className="h-24 w-full rounded-2xl bg-skeleton animate-pulse" />
+                      <div className="flex flex-col">
+                        <div className="h-24 w-full border-b border-hairline-subtle py-3 bg-skeleton animate-pulse rounded-xl" />
+                        <div className="mt-2 h-24 w-full border-b border-hairline-subtle py-3 bg-skeleton animate-pulse rounded-xl" />
                       </div>
                     ) : caseOffers.length === 0 ? (
-                      <p className="text-sm leading-[1.7] text-ink-muted">
+                      <p className="text-[15px] leading-6 text-ink-muted">
                         {t('caseDetail.noAvailableOffers')}
                       </p>
                     ) : (
-                      <div className="flex flex-col gap-3">
+                      <div className="flex flex-col">
                         {caseOffers.map((row) => (
                           <OfferCard
                             key={row.offer.id}
@@ -868,7 +880,7 @@ export default function CaseDetail() {
                     )}
                   </>
                 ) : (
-                  <p className="text-sm leading-[1.7] text-ink-muted">
+                  <p className="text-[15px] leading-6 text-ink-muted">
                     {t('caseDetail.postCaseForOffers')}
                   </p>
                 )}
