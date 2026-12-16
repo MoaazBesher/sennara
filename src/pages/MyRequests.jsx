@@ -11,10 +11,10 @@ import { timeAgo } from '../lib/format'
 import { getCaseById, listStudentRequests } from '../lib/requests'
 
 const REQUEST_STATUS_BADGES = {
-  pending: { label: 'قيد المراجعة', className: 'bg-sunken text-muted' },
-  accepted: { label: 'مقبول', className: 'bg-success-bg text-success' },
-  rejected: { label: 'مرفوض', className: 'bg-danger-bg text-danger' },
-  withdrawn: { label: 'ملغي', className: 'bg-sunken text-muted' },
+  pending: { label: 'قيد المراجعة', className: 'bg-skeleton text-ink-muted' },
+  accepted: { label: 'مقبول', className: 'bg-success-soft text-success' },
+  rejected: { label: 'مرفوض', className: 'bg-danger-soft text-danger' },
+  withdrawn: { label: 'ملغي', className: 'bg-skeleton text-ink-muted' },
 }
 
 const BATCH_SIZE = 20
@@ -107,7 +107,7 @@ export default function MyRequests() {
   return (
     <AppShell>
       <div className="flex flex-col gap-4 text-start">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+        <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
           طلباتي
         </h1>
 
@@ -121,15 +121,15 @@ export default function MyRequests() {
           </div>
         ) : requests.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Inbox size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               لسه مبعتش طلبات.
             </p>
             <Link
               to="/cases"
-              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               شوف الحالات
             </Link>
@@ -146,21 +146,21 @@ export default function MyRequests() {
                 <Link
                   key={req.id}
                   to={`/cases/${req.caseId}`}
-                  className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                  className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                 >
-                  <article className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow duration-150 ease-out motion-reduce:transition-none md:hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)]">
+                  <article className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start transition-colors duration-150 ease-out motion-reduce:transition-none md:hover:bg-card-hover">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="line-clamp-2 text-lg leading-[1.5] font-semibold text-ink">
+                      <h2 className="line-clamp-2 text-lg leading-[1.5] font-semibold text-ink-text">
                         {caseData?.title || 'حالة'}
                       </h2>
                       <span
-                        className={`inline-flex h-6 shrink-0 items-center rounded-full px-3 text-xs font-semibold ${badge.className}`}
+                        className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${badge.className}`}
                       >
                         {badge.label}
                       </span>
                     </div>
 
-                    <p className="text-xs leading-[1.6] font-medium text-muted">
+                    <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                       {caseData
                         ? `${caseData.city} · ${caseData.area} · `
                         : ''}

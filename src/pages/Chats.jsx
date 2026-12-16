@@ -86,7 +86,7 @@ export default function Chats() {
   return (
     <AppShell>
       <div className="flex flex-col gap-4 text-start">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+        <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
           محادثاتي
         </h1>
 
@@ -98,28 +98,28 @@ export default function Chats() {
               <div
                 key={idx}
                 aria-hidden="true"
-                className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="h-5 w-28 rounded-xl bg-sunken animate-pulse" />
-                  <div className="h-3 w-16 rounded-xl bg-sunken animate-pulse" />
+                  <div className="h-5 w-28 rounded-xl bg-skeleton animate-pulse" />
+                  <div className="h-3 w-16 rounded-xl bg-skeleton animate-pulse" />
                 </div>
-                <div className="h-3 w-40 rounded-xl bg-sunken animate-pulse" />
-                <div className="h-4 w-3/4 rounded-xl bg-sunken animate-pulse" />
+                <div className="h-3 w-40 rounded-xl bg-skeleton animate-pulse" />
+                <div className="h-4 w-3/4 rounded-xl bg-skeleton animate-pulse" />
               </div>
             ))}
           </div>
         ) : chats.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <MessageSquare size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               لسه مفيش محادثات. المحادثة بتفتح لما المريض يقبل طالب.
             </p>
             <Link
               to={emptyPath}
-              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               {emptyCta}
             </Link>

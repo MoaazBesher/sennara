@@ -25,10 +25,10 @@ export default function TopTabs({ items }) {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex h-12 shrink-0 items-center gap-2 border-b-2 px-4 text-[15px] transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+                `flex h-12 shrink-0 items-center gap-2 border-b-2 px-4 text-[15px] transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
                   isActive
-                    ? 'border-brand-700 font-semibold text-brand-700'
-                    : 'border-transparent font-medium text-muted hover:bg-sunken hover:text-ink'
+                    ? 'border-ink-text font-bold text-ink-text'
+                    : 'border-transparent font-medium text-ink-muted hover:bg-hover-overlay hover:text-ink-text'
                 }`
               }
             >

@@ -62,7 +62,7 @@ export default function ServiceAreasEditor({
 
   return (
     <div className="flex flex-col gap-2 text-start">
-      <span className="text-sm leading-[1.7] font-semibold text-ink">
+      <span className="text-sm leading-[1.7] font-semibold text-ink-text">
         {label}
       </span>
 
@@ -76,10 +76,10 @@ export default function ServiceAreasEditor({
               disabled={disabled}
               aria-pressed={selected}
               onClick={() => handleToggleCity(city.value)}
-              className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 ${
+              className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
                 selected
-                  ? 'border-brand-700 bg-brand-50 text-brand-800'
-                  : 'border-line bg-surface text-body hover:bg-sunken'
+                  ? 'border-ink bg-ink text-canvas'
+                  : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
               }`}
             >
               {city.label}
@@ -103,7 +103,7 @@ export default function ServiceAreasEditor({
               handleAddCustom()
             }
           }}
-          className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint"
+          className="h-11 w-full rounded-xl border border-hairline bg-surface px-3 text-base text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
         />
         <Button
           type="button"
@@ -121,7 +121,7 @@ export default function ServiceAreasEditor({
           {value.map((area) => (
             <span
               key={area}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800"
+              className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text"
             >
               <span>{area}</span>
               <button
@@ -129,7 +129,7 @@ export default function ServiceAreasEditor({
                 disabled={disabled}
                 onClick={() => handleRemove(area)}
                 aria-label={`إزالة ${area}`}
-                className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-brand-800 hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50"
+                className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -143,7 +143,7 @@ export default function ServiceAreasEditor({
           {displayError}
         </p>
       ) : (
-        <p className="text-xs leading-[1.6] font-medium text-muted">
+        <p className="text-xs leading-[1.6] font-medium text-ink-muted">
           اختر من المدن أو أضف اسم الحي أو المنطقة (من 1 إلى 10 مناطق).
         </p>
       )}

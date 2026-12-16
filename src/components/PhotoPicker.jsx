@@ -79,7 +79,7 @@ export default function PhotoPicker({
 
   return (
     <div className="flex flex-col gap-2 text-start">
-      <span className="text-sm leading-[1.7] font-semibold text-ink">
+      <span className="text-sm leading-[1.7] font-semibold text-ink-text">
         صور الحالة (اختياري)
       </span>
 
@@ -97,7 +97,7 @@ export default function PhotoPicker({
         {photos.map((photo, idx) => (
           <div
             key={idx}
-            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-line bg-sunken"
+            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-hairline bg-skeleton"
           >
             <img
               src={photo.data}
@@ -109,7 +109,7 @@ export default function PhotoPicker({
               disabled={disabled}
               onClick={() => handleRemove(idx)}
               aria-label="شيل الصورة"
-              className="absolute top-1 start-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-white hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 disabled:opacity-50"
+              className="absolute top-1 start-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-canvas hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
             >
               <X size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -119,9 +119,9 @@ export default function PhotoPicker({
         {pendingIds.map((id) => (
           <div
             key={id}
-            className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-line bg-sunken px-1 text-center"
+            className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-hairline bg-skeleton px-1 text-center"
           >
-            <span className="text-xs leading-[1.4] font-medium text-muted">
+            <span className="text-xs leading-[1.4] font-medium text-ink-muted">
               بيتصغّر...
             </span>
           </div>
@@ -132,7 +132,7 @@ export default function PhotoPicker({
             type="button"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
-            className="flex h-24 min-w-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line bg-canvas px-4 text-muted transition-colors duration-150 ease-out hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-24 min-w-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-canvas px-4 text-ink-muted transition-colors duration-150 ease-out hover:bg-skeleton focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
             <span className="text-xs font-semibold">أضف صورة</span>
@@ -146,7 +146,7 @@ export default function PhotoPicker({
         </p>
       )}
 
-      <p className="text-xs leading-[1.6] font-medium text-muted">
+      <p className="text-xs leading-[1.6] font-medium text-ink-muted">
         صورتين كتير. الصور بتتصغّر تلقائيًا قبل النشر.
       </p>
     </div>

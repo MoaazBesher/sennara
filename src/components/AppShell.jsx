@@ -39,22 +39,22 @@ export default function AppShell({ children }) {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-surface">
         <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between px-4 md:h-16 md:px-6">
           <Link
             to={homePath}
-            className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            className="rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             <Logo />
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="max-w-[120px] truncate text-sm font-semibold text-ink md:max-w-none">
+            <span className="max-w-[120px] truncate text-sm font-semibold text-ink-text md:max-w-none">
               {displayName}
             </span>
 
             {role && (
-              <span className="hidden h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800 sm:inline-flex">
+              <span className="hidden h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text sm:inline-flex">
                 {roleLabel}
               </span>
             )}
@@ -65,7 +65,7 @@ export default function AppShell({ children }) {
               type="button"
               onClick={handleSignOut}
               aria-label="تسجيل الخروج"
-              className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-full text-muted transition-[background-color,color] duration-150 ease-out motion-reduce:transition-none hover:bg-sunken hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-[background-color,color] duration-150 ease-out motion-reduce:transition-none hover:bg-hover-overlay hover:text-ink-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>

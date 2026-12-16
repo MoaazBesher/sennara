@@ -19,7 +19,7 @@ export default function TextField({
       {label && (
         <label
           htmlFor={fieldId}
-          className="text-sm leading-[1.7] font-semibold text-ink text-start"
+          className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
         >
           {label}
         </label>
@@ -30,8 +30,8 @@ export default function TextField({
         disabled={disabled}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={hasMessage ? messageId : undefined}
-        className={`h-11 w-full rounded-xl border bg-surface px-3 text-base text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint disabled:cursor-not-allowed ${
-          error ? 'border-danger' : 'border-line'
+        className={`h-11 w-full rounded-xl border bg-surface px-3 text-base text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
+          error ? 'border-danger' : 'border-hairline'
         }`}
         {...props}
       />
@@ -46,7 +46,7 @@ export default function TextField({
       ) : helper ? (
         <p
           id={messageId}
-          className="text-xs leading-[1.6] font-medium text-muted text-start"
+          className="text-xs leading-[1.6] font-medium text-ink-muted text-start"
         >
           {helper}
         </p>

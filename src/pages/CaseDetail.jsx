@@ -57,10 +57,10 @@ function withTimeout(promise, ms, step) {
 }
 
 const STATUS_BADGES = {
-  open: { label: 'مفتوحة', className: 'bg-success-bg text-success' },
-  matched: { label: 'تم التطابق', className: 'bg-brand-100 text-brand-800' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-bg text-warning' },
-  closed: { label: 'مغلقة', className: 'bg-sunken text-muted' },
+  open: { label: 'مفتوحة', className: 'bg-success-soft text-success' },
+  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
+  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
+  closed: { label: 'مغلقة', className: 'bg-skeleton text-ink-muted' },
 }
 
 export default function CaseDetail() {
@@ -430,7 +430,7 @@ export default function CaseDetail() {
         <div>
           <Link
             to={backPath}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-[15px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             <ChevronLeft
               size={20}
@@ -443,47 +443,47 @@ export default function CaseDetail() {
         </div>
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 md:p-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
             <div className="flex items-center justify-between">
-              <div className="h-6 w-20 rounded-full bg-sunken animate-pulse" />
-              <div className="h-6 w-20 rounded-full bg-sunken animate-pulse" />
+              <div className="h-6 w-20 rounded-pill bg-skeleton animate-pulse" />
+              <div className="h-6 w-20 rounded-pill bg-skeleton animate-pulse" />
             </div>
-            <div className="h-8 w-3/4 rounded-xl bg-sunken animate-pulse" />
-            <div className="h-4 w-48 rounded-xl bg-sunken animate-pulse" />
-            <div className="h-24 w-full rounded-xl bg-sunken animate-pulse" />
+            <div className="h-8 w-3/4 rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-4 w-48 rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-24 w-full rounded-xl bg-skeleton animate-pulse" />
           </div>
         ) : loadError ? (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-4 md:p-6">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
             <FormError message={loadError} />
             <Button variant="secondary" onClick={loadDetail}>
               جرّب تاني
             </Button>
           </div>
         ) : notFound ? (
-          <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-            <p className="text-base font-semibold text-ink">
+          <div className="rounded-2xl border border-hairline bg-surface p-6 text-center">
+            <p className="text-base font-semibold text-ink-text">
               الحالة دي مش موجودة.
             </p>
           </div>
         ) : caseItem ? (
           <>
-            <article className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+            <article className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
+                <span className="inline-flex h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
                   {caseTypeLabel}
                 </span>
                 <span
-                  className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+                  className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                 >
                   {statusInfo.label}
                 </span>
               </div>
 
-              <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+              <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
                 {caseItem.title}
               </h1>
 
-              <p className="text-xs leading-[1.6] font-medium text-muted">
+              <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                 {caseItem.city} · {caseItem.area} · {timeAgo(caseItem.createdAt)}
               </p>
 
@@ -495,7 +495,7 @@ export default function CaseDetail() {
                         href={mapHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                        className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
                         شوف على الخريطة
                       </a>
@@ -507,7 +507,7 @@ export default function CaseDetail() {
                       src={mapEmbedSrc}
                       title="خريطة المكان"
                       loading="lazy"
-                      className="w-full aspect-[16/9] rounded-xl border border-line"
+                      className="w-full aspect-[16/9] rounded-xl border border-hairline"
                     />
                   )}
                 </div>
@@ -519,24 +519,24 @@ export default function CaseDetail() {
                 variant="detail"
               />
 
-              <p className="text-base leading-[1.75] text-body whitespace-pre-line">
+              <p className="text-base leading-[1.75] text-ink-text whitespace-pre-line">
                 {caseItem.description}
               </p>
 
               {isOwner ? (
-                <div className="flex flex-col gap-3 border-t border-line pt-4">
+                <div className="flex flex-col gap-3 border-t border-hairline pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${
+                      className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${
                         caseItem.contactRevealed
-                          ? 'bg-success-bg text-success'
-                          : 'bg-sunken text-muted'
+                          ? 'bg-success-soft text-success'
+                          : 'bg-skeleton text-ink-muted'
                       }`}
                     >
                       {caseItem.contactRevealed ? 'بياناتك ظاهرة' : 'بياناتك مخفية'}
                     </span>
                   </div>
-                  <p className="text-sm leading-[1.7] text-body">
+                  <p className="text-sm leading-[1.7] text-ink-text">
                     {caseItem.contactRevealed
                       ? 'اسمك ورقمك ظاهرين للطالب اللي قبلته.'
                       : 'اسمك ورقمك مش ظاهرين لأي طالب دلوقتي.'}
@@ -570,20 +570,20 @@ export default function CaseDetail() {
                 <div className="flex items-start gap-2 border-t border-line pt-4">
                   <div
                     aria-hidden="true"
-                    className="h-10 w-10 shrink-0 rounded-full bg-sunken"
+                    className="h-10 w-10 shrink-0 rounded-full bg-skeleton"
                   />
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-ink">
+                    <span className="text-sm font-semibold text-ink-text">
                       حالة مجهولة
                     </span>
-                    <span className="text-xs leading-[1.6] font-medium text-muted">
+                    <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                       الاسم ورقم التواصل مش بيظهروا غير لما المريض يسمح.
                     </span>
                   </div>
                 </div>
               )}
               {canOpenChat && (
-                <div className="flex flex-col gap-2 border-t border-line pt-4">
+                <div className="flex flex-col gap-2 border-t border-hairline pt-4">
                   <FormError message={chatError} />
                   <div>
                     <Button
@@ -640,23 +640,23 @@ export default function CaseDetail() {
               caseItem.status === 'closed' &&
               caseItem.acceptedStudentId && (
                 existingReview ? (
-                  <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+                  <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
                     {justSubmittedReview && (
                       <p className="text-sm font-semibold text-success">
                         شكرًا، تقييمك اتسجل.
                       </p>
                     )}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-ink">
+                      <span className="text-sm font-semibold text-ink-text">
                         {resolveReviewByline(existingReview)}
                       </span>
-                      <span className="text-xs leading-[1.6] font-medium text-muted">
+                      <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                         {timeAgo(existingReview.createdAt)}
                       </span>
                     </div>
                     <StarRating value={existingReview.rating} readOnly />
                     {existingReview.comment && (
-                      <p className="text-sm leading-[1.7] text-body">
+                      <p className="text-sm leading-[1.7] text-ink-text">
                         {existingReview.comment}
                       </p>
                     )}
@@ -681,15 +681,15 @@ export default function CaseDetail() {
               <>
                 {studentRequest?.status === 'accepted' ? (
                   !(caseItem.contactRevealed === true && casePrivate?.revealed === true) ? (
-                    <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-                      <p className="text-sm leading-[1.7] text-muted">
+                    <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                      <p className="text-sm leading-[1.7] text-ink-muted">
                         طلبك اتقبل. بيانات التواصل هتظهر هنا لو المريض سمح بيها.
                       </p>
                     </section>
                   ) : null
                 ) : studentRequest?.status === 'pending' ? (
-                  <section className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-                    <p className="text-sm leading-[1.7] text-muted">
+                  <section className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                    <p className="text-sm leading-[1.7] text-ink-muted">
                       طلبك وصل للمريض. هنبلغك أول ما يرد.
                     </p>
                     <Button variant="primary" disabled>
@@ -697,13 +697,13 @@ export default function CaseDetail() {
                     </Button>
                   </section>
                 ) : studentRequest?.status === 'rejected' ? (
-                  <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-                    <p className="text-sm leading-[1.7] text-muted">
+                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                    <p className="text-sm leading-[1.7] text-ink-muted">
                       المريض اختار طالب تاني.
                     </p>
                   </section>
                 ) : caseItem.status === 'open' ? (
-                  <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                     {!showRequestForm ? (
                       <Button
                         variant="primary"
@@ -719,7 +719,7 @@ export default function CaseDetail() {
                         <div className="flex flex-col gap-1">
                           <label
                             htmlFor={noteId}
-                            className="text-sm leading-[1.7] font-semibold text-ink"
+                            className="text-sm leading-[1.7] font-semibold text-ink-text"
                           >
                             رسالة للمريض (اختياري)
                           </label>
@@ -730,9 +730,9 @@ export default function CaseDetail() {
                             placeholder="اكتب نبذة قصيرة أو مواعيدك المناسبة"
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
-                            className="min-h-[120px] w-full resize-none rounded-xl border border-line bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint"
+                            className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
                           />
-                          <p className="text-xs leading-[1.6] font-medium text-muted text-end">
+                          <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
                             {note.length}/300
                           </p>
                         </div>
@@ -759,8 +759,8 @@ export default function CaseDetail() {
                     )}
                   </section>
                 ) : (
-                  <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-                    <p className="text-sm leading-[1.7] text-muted">
+                  <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+                    <p className="text-sm leading-[1.7] text-ink-muted">
                       الحالة دي مش متاحة للطلبات دلوقتي.
                     </p>
                   </section>
@@ -772,38 +772,38 @@ export default function CaseDetail() {
               <section className="flex flex-col gap-4">
                 {['matched', 'in_treatment', 'closed'].includes(caseItem.status) &&
                   acceptedRequest && (
-                    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+                    <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                       <span
-                        className={`inline-flex h-6 w-fit items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+                        className={`inline-flex h-6 w-fit items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                       >
                         {statusInfo.label}
                       </span>
-                      <p className="text-base font-semibold text-ink">
+                      <p className="text-base font-semibold text-ink-text">
                         {acceptedRequest.studentName}
                       </p>
-                      <p className="text-xs leading-[1.6] font-medium text-muted">
+                      <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                         {acceptedRequest.studentFaculty} · سنة{' '}
                         {acceptedRequest.studentYear}
                       </p>
                     </div>
                   )}
 
-                <h2 className="text-xl leading-[1.45] font-bold text-ink">
+                <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
                   الطلبات ({caseItem.requestCount ?? requests.length})
                 </h2>
 
                 {requests.length > Number(caseItem.requestCount ?? 0) && (
-                  <p className="text-xs leading-[1.6] font-medium text-muted">
+                  <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                     عدد الطلبات الفعلي ({requests.length}) أكبر من العداد الظاهر.
                   </p>
                 )}
 
                 {requests.length === 0 ? (
-                  <div className="rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-                    <p className="text-base font-semibold text-ink">
+                  <div className="rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
+                    <p className="text-base font-semibold text-ink-text">
                       لسه مفيش طلبات على الحالة دي.
                     </p>
-                    <p className="mt-1 text-xs leading-[1.6] font-medium text-muted">
+                    <p className="mt-1 text-xs leading-[1.6] font-medium text-ink-muted">
                       {caseTypeLabel} · {caseItem.city}
                     </p>
                   </div>
@@ -837,16 +837,16 @@ export default function CaseDetail() {
               <section className="flex flex-col gap-3 text-start">
                 {caseItem.status === 'open' ? (
                   <>
-                    <h2 className="text-xl leading-[1.45] font-bold text-ink">
+                    <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
                       طلبة متاحين
                     </h2>
                     {loadingCaseOffers ? (
                       <div className="flex flex-col gap-3">
-                        <div className="h-24 w-full rounded-2xl bg-sunken animate-pulse" />
-                        <div className="h-24 w-full rounded-2xl bg-sunken animate-pulse" />
+                        <div className="h-24 w-full rounded-2xl bg-skeleton animate-pulse" />
+                        <div className="h-24 w-full rounded-2xl bg-skeleton animate-pulse" />
                       </div>
                     ) : caseOffers.length === 0 ? (
-                      <p className="text-sm leading-[1.7] text-muted">
+                      <p className="text-sm leading-[1.7] text-ink-muted">
                         مفيش طلبة متاحين دلوقتي. أول ما حد ينشر عرضه هيظهر هنا.
                       </p>
                     ) : (
@@ -864,7 +864,7 @@ export default function CaseDetail() {
                     )}
                   </>
                 ) : (
-                  <p className="text-sm leading-[1.7] text-muted">
+                  <p className="text-sm leading-[1.7] text-ink-muted">
                     انشر حالة عشان نرتبلك الطلبة الأقرب ليك.
                   </p>
                 )}
@@ -945,7 +945,7 @@ export default function CaseDetail() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-2xl border border-brand-600 bg-surface px-4 py-3 text-center text-sm font-semibold text-ink shadow-[0_8px_24px_-8px_rgba(15,23,42,0.2)] md:bottom-6"
+          className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-2xl border border-hairline border-s-4 border-s-success bg-ink px-4 py-3 text-center text-sm font-semibold text-canvas md:bottom-6"
         >
           {toast}
         </div>

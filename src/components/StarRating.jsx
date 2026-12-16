@@ -28,14 +28,14 @@ export default function StarRating({
                 className={
                   filled
                     ? 'fill-warning text-warning'
-                    : 'text-faint'
+                    : 'text-ink-subtle'
                 }
               />
             )
           })}
         </div>
         {typeof count === 'number' && count > 0 && (
-          <span className="text-xs leading-[1.6] font-medium text-muted">
+          <span className="text-xs leading-[1.6] font-medium text-ink-muted">
             {Number(value).toFixed(1)} ({count} تقييم)
           </span>
         )}
@@ -80,7 +80,7 @@ export default function StarRating({
             onMouseEnter={() => !disabled && setHovered(star)}
             onClick={() => !disabled && onChange?.(star)}
             onKeyDown={(e) => handleKeyDown(e, star)}
-            className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-xl transition-transform duration-150 ease-out motion-reduce:transition-none hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-11 min-h-11 cursor-pointer items-center justify-center rounded-pill transition-transform duration-150 ease-out motion-reduce:transition-none hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Star
               size={24}
@@ -89,7 +89,7 @@ export default function StarRating({
               className={
                 filled
                   ? 'fill-warning text-warning'
-                  : 'text-faint'
+                  : 'text-ink-subtle'
               }
             />
           </button>

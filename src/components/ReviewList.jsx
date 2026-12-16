@@ -18,13 +18,13 @@ export default function ReviewList({
       {reviews.map((review) => (
         <article
           key={review.id}
-          className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+          className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">
+            <span className="text-sm font-semibold text-ink-text">
               {resolveReviewByline(review)}
             </span>
-            <span className="text-xs leading-[1.6] font-medium text-muted">
+            <span className="text-xs leading-[1.6] font-medium text-ink-muted">
               {timeAgo(review.createdAt)}
             </span>
           </div>
@@ -32,7 +32,7 @@ export default function ReviewList({
           <StarRating value={review.rating} readOnly />
 
           {review.comment && (
-            <p className="line-clamp-4 text-sm leading-[1.7] text-body">
+            <p className="line-clamp-4 text-sm leading-[1.7] text-ink-text">
               {review.comment}
             </p>
           )}

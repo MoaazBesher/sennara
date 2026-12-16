@@ -119,11 +119,11 @@ export default function CaseAnalysisCard({
     : ''
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <AiMark size={16} />
-          <h2 className="text-base font-bold text-ink">تحليل الصورة</h2>
+          <h2 className="text-base font-bold text-ink-text">تحليل الصورة</h2>
           {hasResult && <AiBadge />}
         </div>
 
@@ -132,7 +132,7 @@ export default function CaseAnalysisCard({
             variant="ghost"
             disabled={running}
             onClick={handleClear}
-            className="h-9 min-h-9 px-2 text-sm text-brand-700"
+            className="h-9 min-h-9 px-2 text-sm text-ink-text"
           >
             امسح التحليل
           </Button>
@@ -145,7 +145,7 @@ export default function CaseAnalysisCard({
         <p
           role="status"
           aria-live="polite"
-          className="text-xs leading-[1.6] font-medium text-muted"
+          className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {slow
             ? `${AI_LABELS.analysisStatus} ${AI_LABELS.slowClause}`
@@ -156,7 +156,7 @@ export default function CaseAnalysisCard({
       {errorMessage && (
         <p
           role="status"
-          className="text-xs leading-[1.6] font-medium text-muted"
+          className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {errorMessage}
         </p>
@@ -165,28 +165,28 @@ export default function CaseAnalysisCard({
       {isClear && (
         <div className="flex flex-col gap-3">
           {specialtyLabel && (
-            <span className="inline-flex h-6 w-fit items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
+            <span className="inline-flex h-6 w-fit items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
               التخصص المقترح: {specialtyLabel}
             </span>
           )}
 
           {result.confidence === 'low' && (
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               الصورة مش مثالية، والتحليل ده تقديري.
             </p>
           )}
 
-          <p className="line-clamp-3 text-base leading-[1.7] text-body">
+          <p className="line-clamp-3 text-base leading-[1.7] text-ink-text">
             {result.summary}
           </p>
 
           {result.note && (
-            <div className="rounded-xl bg-sunken p-3 text-sm leading-[1.7] text-body">
+            <div className="rounded-xl bg-skeleton p-3 text-sm leading-[1.7] text-ink-text">
               {result.note}
             </div>
           )}
 
-          <p className="text-xs leading-[1.6] font-semibold text-ink">
+          <p className="text-xs leading-[1.6] font-semibold text-ink-text">
             اقتراح آلي، مش تشخيص. القرار للطبيب.
           </p>
         </div>
@@ -197,11 +197,11 @@ export default function CaseAnalysisCard({
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning-bg text-warning"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning"
             >
               <Camera size={16} strokeWidth={1.75} />
             </span>
-            <h3 className="text-sm font-semibold text-ink">
+            <h3 className="text-sm font-semibold text-ink-text">
               الصورة مش واضحة كفاية
             </h3>
           </div>
@@ -211,7 +211,7 @@ export default function CaseAnalysisCard({
               {issues.map((issue) => (
                 <span
                   key={issue}
-                  className="rounded-full bg-sunken px-3 py-0.5 text-xs text-body"
+                  className="rounded-pill border border-hairline px-3 py-0.5 text-xs text-ink-text"
                 >
                   {issue}
                 </span>
@@ -219,7 +219,7 @@ export default function CaseAnalysisCard({
             </div>
           )}
 
-          <p className="text-xs leading-[1.6] font-medium text-muted">
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
             قرّب الكاميرا شوية، وصور في نور طبيعي. صورة أوضح معناها تحليل أدق.
           </p>
 
@@ -244,7 +244,7 @@ export default function CaseAnalysisCard({
               onClick={handleAnalyze}
             />
           </div>
-          <p className="text-xs leading-[1.6] font-medium text-muted">
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
             الصورة والوصف بيتبعتوا لخدمة تحليل خارجية لما تدوس الزرار.
           </p>
         </div>

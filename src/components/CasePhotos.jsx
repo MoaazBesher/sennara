@@ -13,7 +13,7 @@ export default function CasePhotos({ photos, title, variant = 'card' }) {
         {validPhotos.slice(0, 2).map((photo, idx) => (
           <div
             key={idx}
-            className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-sunken"
+            className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-skeleton"
           >
             <img
               src={photo.data}
@@ -30,7 +30,7 @@ export default function CasePhotos({ photos, title, variant = 'card' }) {
 
   if (validPhotos.length === 1) {
     return (
-      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-sunken">
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-skeleton">
         <img
           src={validPhotos[0].data}
           alt={`${title} - صورة 1`}
@@ -47,7 +47,7 @@ export default function CasePhotos({ photos, title, variant = 'card' }) {
       {validPhotos.slice(0, 2).map((photo, idx) => (
         <div
           key={idx}
-          className="aspect-square overflow-hidden rounded-xl bg-sunken"
+          className="aspect-square overflow-hidden rounded-xl bg-skeleton"
         >
           <img
             src={photo.data}

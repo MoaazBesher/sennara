@@ -1,6 +1,10 @@
 rules_version = '2';
 
 // Sennara - Firestore security rules
+// Version 7, December 16, 2026. Allows a signed-in user to get a non-existent caseRequests document so client pre-checks resolve to not-found.
+// Version 6, December 16, 2026. Allows the case owner to raise requestCount by exactly one in the same write that sets updatedAt.
+// Version 5, December 16, 2026. Allows the case owner to create a pending request for an active offer.
+// Version 4, December 16, 2026. Adds studentOffers and caseAnalysis blocks.
 // Version 3, December 9, 2026. Matches DATA-MODEL.md version 6.
 // Version 3 adds one rule: a patient may maintain the rating fields on a student's
 // profile, restricted to ratingAvg, ratingCount, ratingSum and updatedAt, one
@@ -252,6 +256,14 @@ service cloud.firestore {
                && request.resource.data.acceptedStudentId == resource.data.acceptedStudentId)
         );
 
+      // The case owner may raise requestCount by exactly one in the same write
+      // that sets updatedAt, and nothing else.
+      allow update: if signedIn()
+        && resource.data.patientId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['requestCount', 'updatedAt'])
+        && request.resource.data.requestCount == resource.data.requestCount + 1
+        && request.resource.data.updatedAt == request.time;
+
       // A student may only bump the request counter, by exactly one, after creating
       // their own request document.
       allow update: if isStudent()
@@ -307,12 +319,21 @@ service cloud.firestore {
     // Document id is "<caseId>_<studentId>", so one student can only ever have one
     // request per case, and the rules can find it without a query.
     match /caseRequests/{requestId} {
-      allow get, list: if signedIn() && (
+      allow get: if signedIn() && (
+           resource == null
+        || resource.data.studentId == uid()
+        || resource.data.patientId == uid()
+      );
+
+      allow list: if signedIn() && (
            resource.data.studentId == uid()
         || resource.data.patientId == uid()
       );
 
-      allow create: if isStudent()
+      // Inline get() on studentOffers is guarded by exists() because no offer helper exists.
+      // A patient-initiated request does not raise cases.requestCount.
+      allow create: if (
+        isStudent()
         && requestId == request.resource.data.caseId + '_' + uid()
         && request.resource.data.studentId == uid()
         && request.resource.data.patientId != uid()
@@ -325,7 +346,26 @@ service cloud.firestore {
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 300
         && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.updatedAt == request.time
+      ) || (
+        signedIn()
+        && isPatient()
+        && request.resource.data.patientId == uid()
+        && requestId == request.resource.data.caseId + '_' + request.resource.data.studentId
+        && request.resource.data.studentId != uid()
+        && request.resource.data.status == 'pending'
+        && exists(/databases/$(database)/documents/cases/$(request.resource.data.caseId))
+        && caseData(request.resource.data.caseId).status == 'open'
+        && caseData(request.resource.data.caseId).patientId == uid()
+        && exists(/databases/$(database)/documents/studentProfiles/$(request.resource.data.studentId))
+        && request.resource.data.studentName == get(/databases/$(database)/documents/studentProfiles/$(request.resource.data.studentId)).data.name
+        && exists(/databases/$(database)/documents/studentOffers/$(request.resource.data.studentId))
+        && get(/databases/$(database)/documents/studentOffers/$(request.resource.data.studentId)).data.active == true
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
 
       // The student may withdraw a pending request. The patient may accept or reject it.
       // Nobody may edit the participants or the case id.
@@ -424,6 +464,122 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
 
       allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------- student offers
+
+    // One offer per student, id = student's uid. Readable by any signed-in user;
+    // writable only by its owner. Carries no phone, name, or contact.
+    match /studentOffers/{studentId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && isStudent()
+        && uid() == studentId
+        && request.resource.data.keys().hasAll(
+             ['studentId', 'faculty', 'university', 'year', 'serviceAreas',
+              'caseTypes', 'headline', 'note', 'active', 'city', 'createdAt', 'updatedAt'])
+        && request.resource.data.studentId == uid()
+        && request.resource.data.faculty is string
+        && request.resource.data.faculty.size() <= 80
+        && request.resource.data.university is string
+        && request.resource.data.university.size() <= 80
+        && request.resource.data.year is int
+        && request.resource.data.year >= 1
+        && request.resource.data.year <= 6
+        && validPlaceList(request.resource.data.serviceAreas)
+        && request.resource.data.caseTypes is list
+        && request.resource.data.caseTypes.size() >= 1
+        && validCaseTypeList(request.resource.data.caseTypes)
+        && request.resource.data.headline is string
+        && request.resource.data.headline.size() >= 8
+        && request.resource.data.headline.size() <= 60
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.active is bool
+        && validCity(request.resource.data.city)
+        && (!('geo' in request.resource.data)
+            || request.resource.data.geo == null
+            || (request.resource.data.geo.lat is number
+                && request.resource.data.geo.lng is number
+                && request.resource.data.geo.lat >= 22
+                && request.resource.data.geo.lat <= 32
+                && request.resource.data.geo.lng >= 24
+                && request.resource.data.geo.lng <= 36))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && uid() == studentId
+        && resource.data.studentId == uid()
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['faculty', 'university', 'year', 'serviceAreas', 'caseTypes',
+              'headline', 'note', 'active', 'city', 'geo', 'updatedAt']);
+
+      allow delete: if signedIn() && uid() == studentId;
+    }
+
+    // --------------------------------------------------------- case analysis
+
+    // One document per case, id = caseId. Readable by any signed-in user;
+    // writable only by the patient who owns the case. Never deleted.
+    match /caseAnalysis/{caseId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && isPatient()
+        && exists(/databases/$(database)/documents/cases/$(caseId))
+        && caseData(caseId).patientId == uid()
+        && request.resource.data.keys().hasAll(
+             ['quality', 'confidence', 'summary', 'note', 'issues', 'createdAt', 'updatedAt'])
+        && request.resource.data.quality in ['clear', 'unclear']
+        && request.resource.data.confidence in ['high', 'low']
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 600
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.issues is list
+        && request.resource.data.issues.size() <= 3
+        && ((request.resource.data.quality == 'clear'
+             && request.resource.data.summary.size() > 0
+             && request.resource.data.issues.size() == 0)
+            || (request.resource.data.quality == 'unclear'
+             && request.resource.data.summary.size() == 0
+             && request.resource.data.issues.size() >= 1))
+        && (!('caseType' in request.resource.data)
+            || validCaseType(request.resource.data.caseType))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && isPatient()
+        && exists(/databases/$(database)/documents/cases/$(caseId))
+        && caseData(caseId).patientId == uid()
+        && request.resource.data.keys().hasAll(
+             ['quality', 'confidence', 'summary', 'note', 'issues', 'createdAt', 'updatedAt'])
+        && request.resource.data.quality in ['clear', 'unclear']
+        && request.resource.data.confidence in ['high', 'low']
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 600
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.issues is list
+        && request.resource.data.issues.size() <= 3
+        && ((request.resource.data.quality == 'clear'
+             && request.resource.data.summary.size() > 0
+             && request.resource.data.issues.size() == 0)
+            || (request.resource.data.quality == 'unclear'
+             && request.resource.data.summary.size() == 0
+             && request.resource.data.issues.size() >= 1))
+        && (!('caseType' in request.resource.data)
+            || validCaseType(request.resource.data.caseType))
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
     }
 
     // ---------------------------------------------------------------- default

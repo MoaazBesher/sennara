@@ -5,7 +5,7 @@ export default function AiMark({ size = 16 }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 ${boxClass}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-skeleton text-ink-text dark:bg-elevated ${boxClass}`}
     >
       <Sparkles size={size} strokeWidth={1.75} />
     </span>

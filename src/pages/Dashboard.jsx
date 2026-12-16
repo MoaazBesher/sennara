@@ -57,12 +57,12 @@ export default function Dashboard() {
     <AppShell>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl leading-[1.45] font-bold text-ink text-start">
+          <h2 className="text-xl leading-[1.45] font-bold text-ink-text text-start">
             حالاتي
           </h2>
           <Link
             to="/cases/new"
-            className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl bg-brand-700 px-4 text-[15px] font-semibold text-white transition-[background-color] duration-150 ease-out hover:bg-brand-800 active:bg-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill bg-ink px-4 text-[15px] font-semibold text-canvas transition-[background-color] duration-150 ease-out hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             حالة جديدة
           </Link>
@@ -78,15 +78,15 @@ export default function Dashboard() {
           </div>
         ) : cases.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <ClipboardList size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               لسه مفيش حالات. انشر أول حالة.
             </p>
             <Link
               to="/cases/new"
-              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               حالة جديدة
             </Link>
@@ -106,7 +106,7 @@ export default function Dashboard() {
                     <div className="flex justify-end">
                       <Link
                         to={`/cases/${item.id}`}
-                        className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                        className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
                         قيّم الطالب
                       </Link>

@@ -232,17 +232,17 @@ export default function OfferEditor() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 text-start">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl leading-[1.35] font-bold text-ink">
+            <h1 className="text-2xl leading-[1.35] font-bold text-ink-text">
               {isEditing ? 'عرضك' : 'انشر عرضك للطلبة'}
             </h1>
             {isInactive && (
-              <span className="inline-flex h-6 items-center rounded-full bg-sunken px-3 text-xs font-semibold text-muted">
+              <span className="inline-flex h-6 items-center rounded-pill bg-skeleton px-3 text-xs font-semibold text-ink-muted">
                 موقوف
               </span>
             )}
           </div>
           {isInactive && (
-            <p className="text-sm leading-[1.7] text-muted">
+            <p className="text-sm leading-[1.7] text-ink-muted">
               عرضك مش ظاهر للطلبة دلوقتي.
             </p>
           )}
@@ -251,15 +251,15 @@ export default function OfferEditor() {
         <FormError message={loadError} />
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-            <div className="h-11 w-full rounded-xl bg-sunken animate-pulse" />
-            <div className="h-20 w-full rounded-xl bg-sunken animate-pulse" />
-            <div className="h-24 w-full rounded-xl bg-sunken animate-pulse" />
-            <div className="h-11 w-full rounded-xl bg-sunken animate-pulse" />
-            <div className="h-28 w-full rounded-xl bg-sunken animate-pulse" />
+          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+            <div className="h-11 w-full rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-20 w-full rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-24 w-full rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-11 w-full rounded-xl bg-skeleton animate-pulse" />
+            <div className="h-28 w-full rounded-xl bg-skeleton animate-pulse" />
           </div>
         ) : (
-          <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+          <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
             <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
               <div className="flex flex-col gap-1">
                 <TextField
@@ -275,13 +275,13 @@ export default function OfferEditor() {
                   error={fieldErrors.headline}
                   disabled={saving || toggling}
                 />
-                <p className="text-xs leading-[1.6] font-medium text-muted text-end">
+                <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
                   {headline.length}/60
                 </p>
               </div>
 
               <div className="flex flex-col gap-2 text-start">
-                <span className="text-sm leading-[1.7] font-semibold text-ink">
+                <span className="text-sm leading-[1.7] font-semibold text-ink-text">
                   أنواع الحالات
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -294,10 +294,10 @@ export default function OfferEditor() {
                         disabled={saving || toggling}
                         aria-pressed={selected}
                         onClick={() => toggleCaseType(type.value)}
-                        className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 ${
+                        className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
                           selected
-                            ? 'border-brand-700 bg-brand-50 text-brand-800'
-                            : 'border-line bg-surface text-body hover:bg-sunken'
+                            ? 'border-ink bg-ink text-canvas'
+                            : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                         }`}
                       >
                         {type.label}
@@ -346,7 +346,7 @@ export default function OfferEditor() {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor={noteId}
-                  className="text-sm leading-[1.7] font-semibold text-ink text-start"
+                  className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
                 >
                   ملاحظة إضافية (اختياري)
                 </label>
@@ -362,8 +362,8 @@ export default function OfferEditor() {
                   }}
                   aria-invalid={Boolean(fieldErrors.note) || undefined}
                   aria-describedby={fieldErrors.note ? noteMessageId : undefined}
-                  className={`min-h-[120px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint disabled:cursor-not-allowed ${
-                    fieldErrors.note ? 'border-danger' : 'border-line'
+                  className={`min-h-[120px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
+                    fieldErrors.note ? 'border-danger' : 'border-hairline'
                   }`}
                 />
                 <div className="flex items-start justify-between gap-2">
@@ -378,7 +378,7 @@ export default function OfferEditor() {
                   ) : (
                     <span />
                   )}
-                  <p className="shrink-0 text-xs leading-[1.6] font-medium text-muted">
+                  <p className="shrink-0 text-xs leading-[1.6] font-medium text-ink-muted">
                     {note.length}/300
                   </p>
                 </div>
@@ -423,7 +423,7 @@ export default function OfferEditor() {
                       setDeleteError('')
                       setConfirmDelete(true)
                     }}
-                    className="text-danger hover:bg-danger-bg"
+                    className="text-danger hover:bg-danger-soft"
                   >
                     امسح العرض
                   </Button>

@@ -236,15 +236,15 @@ export default function Account() {
     <AppShell>
       <div className="flex flex-col gap-6 text-start">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+          <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
             حسابي
           </h1>
-          <span className="inline-flex h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
+          <span className="inline-flex h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
             {role === 'student' ? 'طالب' : 'مريض'}
           </span>
         </div>
 
-        <section className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+        <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
           <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
             <AvatarPicker
               value={avatar}
@@ -328,7 +328,7 @@ export default function Account() {
                 استخدم موقعي
               </Button>
               {geoSaved && (
-                <span className="text-xs leading-[1.6] font-medium text-muted">
+                <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                   تم تحديد موقعك
                 </span>
               )}
@@ -337,7 +337,7 @@ export default function Account() {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={bioId}
-                className="text-sm leading-[1.7] font-semibold text-ink text-start"
+                className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
               >
                 نبذة عنك
               </label>
@@ -352,8 +352,8 @@ export default function Account() {
                 }}
                 aria-invalid={Boolean(fieldErrors.bio) || undefined}
                 aria-describedby={fieldErrors.bio ? bioMessageId : undefined}
-                className={`min-h-[120px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint disabled:cursor-not-allowed ${
-                  fieldErrors.bio ? 'border-danger' : 'border-line'
+                className={`min-h-[120px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
+                  fieldErrors.bio ? 'border-danger' : 'border-hairline'
                 }`}
               />
               <div className="flex items-start justify-between gap-2">
@@ -368,7 +368,7 @@ export default function Account() {
                 ) : (
                   <span />
                 )}
-                <p className="shrink-0 text-xs leading-[1.6] font-medium text-muted">
+                <p className="shrink-0 text-xs leading-[1.6] font-medium text-ink-muted">
                   {bio.length}/160
                 </p>
               </div>

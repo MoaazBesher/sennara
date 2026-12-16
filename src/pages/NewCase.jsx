@@ -202,14 +202,14 @@ export default function NewCase() {
 
   return (
     <AppShell>
-      <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-        <h1 className="text-2xl leading-[1.4] font-bold text-ink text-start">
+      <div className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+        <h1 className="text-2xl leading-[1.4] font-bold text-ink-text text-start">
           حالة جديدة
         </h1>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-2 text-start">
-            <span className="text-sm leading-[1.7] font-semibold text-ink">
+            <span className="text-sm leading-[1.7] font-semibold text-ink-text">
               نوع الحالة
             </span>
             <div className="flex flex-wrap gap-2">
@@ -222,10 +222,10 @@ export default function NewCase() {
                     disabled={submitting}
                     aria-pressed={selected}
                     onClick={() => setCaseType(item.value)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 ${
+                    className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
                       selected
-                        ? 'border-brand-700 bg-brand-50 text-brand-800'
-                        : 'border-line bg-surface text-body hover:bg-sunken'
+                        ? 'border-ink bg-ink text-canvas'
+                        : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                     }`}
                   >
                     {item.label}
@@ -251,7 +251,7 @@ export default function NewCase() {
               error={fieldErrors.title}
               disabled={submitting}
             />
-            <p className="text-xs leading-[1.6] font-medium text-muted text-end">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
               {title.length}/80
             </p>
           </div>
@@ -259,7 +259,7 @@ export default function NewCase() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor={descId}
-              className="text-sm leading-[1.7] font-semibold text-ink text-start"
+              className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
             >
               وصف الحالة
             </label>
@@ -272,8 +272,8 @@ export default function NewCase() {
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={Boolean(fieldErrors.description) || undefined}
               aria-describedby={fieldErrors.description ? descMessageId : undefined}
-              className={`min-h-[160px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint disabled:cursor-not-allowed ${
-                fieldErrors.description ? 'border-danger' : 'border-line'
+              className={`min-h-[160px] w-full resize-none rounded-xl border bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted disabled:cursor-not-allowed ${
+                fieldErrors.description ? 'border-danger' : 'border-hairline'
               }`}
             />
             <div className="flex items-start justify-between gap-2">
@@ -288,7 +288,7 @@ export default function NewCase() {
               ) : (
                 <span />
               )}
-              <p className="shrink-0 text-xs leading-[1.6] font-medium text-muted">
+              <p className="shrink-0 text-xs leading-[1.6] font-medium text-ink-muted">
                 {description.length}/1200
               </p>
             </div>
@@ -363,14 +363,14 @@ export default function NewCase() {
               استخدم موقعي
             </Button>
             {geo && (
-              <div className="flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-muted">
+              <div className="flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-ink-muted">
                 <span>تم تحديد موقعك</span>
                 {geoMapHref && (
                   <a
                     href={geoMapHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                    className="font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                   >
                     شوف على الخريطة
                   </a>
@@ -379,9 +379,9 @@ export default function NewCase() {
             )}
           </div>
 
-          <div className="flex flex-col gap-1 rounded-xl border border-line bg-canvas p-4 text-start">
+          <div className="flex flex-col gap-1 rounded-2xl border border-hairline bg-canvas p-4 text-start">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-sm font-semibold text-ink-text">
                 إظهار اسمي للطلاب
               </span>
               <button
@@ -391,23 +391,23 @@ export default function NewCase() {
                 aria-label="إظهار اسمي للطلاب"
                 disabled={submitting}
                 onClick={() => setRevealContact((prev) => !prev)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50 ${
-                  revealContact ? 'bg-brand-700' : 'bg-line'
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
+                  revealContact ? 'bg-ink' : 'bg-hairline'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-5 w-5 rounded-full bg-surface transition-transform duration-150 ease-out motion-reduce:transition-none ${
+                  className={`inline-block h-5 w-5 rounded-full bg-canvas transition-transform duration-150 ease-out motion-reduce:transition-none ${
                     revealContact ? '-translate-x-5' : '-translate-x-0.5'
                   }`}
                 />
               </button>
             </div>
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               اسمك ورقمك مش بيظهروا غير لو سمحت بيهم.
             </p>
             {revealContact && (
-              <p className="text-xs leading-[1.6] font-medium text-brand-800">
+              <p className="text-xs leading-[1.6] font-medium text-ink-text">
                 هيظهر اسمك ورقمك للطالب اللي طلبه واتقبل.
               </p>
             )}

@@ -15,10 +15,10 @@ export default function AiButton({
       aria-busy={running || undefined}
       title={title}
       onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-[15px] font-semibold transition-[background-color,border-color] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill border px-3 text-[15px] font-semibold transition-[background-color,border-color] duration-150 ease-out motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
         running
-          ? 'border-brand-500 bg-brand-100 text-brand-800'
-          : 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'
+          ? 'border-ink bg-ink text-canvas'
+          : 'border-hairline bg-transparent text-ink-text hover:bg-hover-overlay'
       }`}
     >
       <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />

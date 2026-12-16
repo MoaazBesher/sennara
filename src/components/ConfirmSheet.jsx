@@ -88,17 +88,17 @@ export default function ConfirmSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-sheet-title"
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-start shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)]"
+        className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6 text-start"
       >
         <h2
           id="confirm-sheet-title"
-          className="text-lg leading-[1.5] font-semibold text-ink"
+          className="text-lg leading-[1.5] font-semibold text-ink-text"
         >
           {title}
         </h2>
 
         {message && (
-          <p className="mt-2 text-sm leading-[1.7] text-body">
+          <p className="mt-2 text-sm leading-[1.7] text-ink-text">
             {message}
           </p>
         )}

@@ -20,10 +20,10 @@ import { db } from '../lib/firebase'
 import { getCaseById } from '../lib/requests'
 
 const STATUS_BADGES = {
-  open: { label: 'مفتوحة', className: 'bg-success-bg text-success' },
-  matched: { label: 'تم التطابق', className: 'bg-brand-100 text-brand-800' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-bg text-warning' },
-  closed: { label: 'مغلقة', className: 'bg-sunken text-muted' },
+  open: { label: 'مفتوحة', className: 'bg-success-soft text-success' },
+  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
+  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
+  closed: { label: 'مغلقة', className: 'bg-skeleton text-ink-muted' },
 }
 
 function getDayKey(ts) {
@@ -271,13 +271,13 @@ export default function ChatRoom() {
   if (unavailable) {
     return (
       <AppShell>
-        <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-          <p className="text-base font-semibold text-ink">
+        <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-6 text-start">
+          <p className="text-base font-semibold text-ink-text">
             المحادثة دي مش متاحة.
           </p>
           <Link
             to="/chats"
-            className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             رجوع للمحادثات
           </Link>
@@ -288,12 +288,12 @@ export default function ChatRoom() {
 
   return (
     <AppShell>
-      <div className="flex h-[calc(100dvh-7.5rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:h-[calc(100dvh-8rem)]">
-        <div className="flex flex-col gap-1 border-b border-line bg-surface px-4 py-3 text-start">
+      <div className="flex h-[calc(100dvh-7.5rem)] flex-col overflow-hidden rounded-2xl border border-hairline bg-surface md:h-[calc(100dvh-8rem)]">
+        <div className="flex flex-col gap-1 border-b border-hairline bg-surface px-4 py-3 text-start">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/chats"
-              className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-sm font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <ChevronLeft
                 size={20}
@@ -307,8 +307,8 @@ export default function ChatRoom() {
 
           {loading ? (
             <div className="flex flex-col gap-1">
-              <div className="h-6 w-32 rounded-xl bg-sunken animate-pulse" />
-              <div className="h-4 w-48 rounded-xl bg-sunken animate-pulse" />
+              <div className="h-6 w-32 rounded-xl bg-skeleton animate-pulse" />
+              <div className="h-4 w-48 rounded-xl bg-skeleton animate-pulse" />
             </div>
           ) : (
             <div className="flex items-center gap-4">
@@ -317,23 +317,23 @@ export default function ChatRoom() {
                 {user?.uid === chat?.patientId && otherId ? (
                   <Link
                     to={`/u/${otherId}`}
-                    className="text-xl leading-[1.45] font-bold text-ink hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    className="text-xl leading-[1.45] font-bold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     {otherName}
                   </Link>
                 ) : (
-                  <h2 className="text-xl leading-[1.45] font-bold text-ink">
+                  <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
                     {otherName}
                   </h2>
                 )}
                 {caseItem && (
                   <Link
                     to={`/cases/${caseItem.id}`}
-                    className="inline-flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    className="inline-flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <span className="truncate">{caseItem.title}</span>
                     <span
-                      className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+                      className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                     >
                       {statusInfo.label}
                     </span>
@@ -364,13 +364,13 @@ export default function ChatRoom() {
 
             {loading ? (
               <div className="flex flex-col gap-2">
-                <div className="h-12 w-2/3 rounded-2xl bg-sunken animate-pulse ms-auto" />
-                <div className="h-12 w-1/2 rounded-2xl bg-sunken animate-pulse me-auto" />
-                <div className="h-12 w-3/5 rounded-2xl bg-sunken animate-pulse ms-auto" />
+                <div className="h-12 w-2/3 rounded-2xl bg-skeleton animate-pulse ms-auto" />
+                <div className="h-12 w-1/2 rounded-2xl bg-skeleton animate-pulse me-auto" />
+                <div className="h-12 w-3/5 rounded-2xl bg-skeleton animate-pulse ms-auto" />
               </div>
             ) : allMessages.length === 0 ? (
               <div className="my-auto text-center">
-                <p className="text-sm leading-[1.7] text-muted">
+                <p className="text-sm leading-[1.7] text-ink-muted">
                   لسه مفيش رسائل. ابعت أول رسالة.
                 </p>
               </div>
@@ -385,7 +385,7 @@ export default function ChatRoom() {
                   <div key={msg.id} className="flex flex-col gap-2">
                     {showDay && (
                       <div className="my-2 flex justify-center">
-                        <span className="rounded-full bg-sunken px-3 py-1 text-xs leading-[1.6] font-medium text-muted">
+                        <span className="rounded-pill bg-skeleton px-3 py-1 text-xs leading-[1.6] font-medium text-ink-muted">
                           {formatDayLabel(msg.createdAt)}
                         </span>
                       </div>
@@ -405,7 +405,7 @@ export default function ChatRoom() {
               <button
                 type="button"
                 onClick={scrollToBottom}
-                className="pointer-events-auto inline-flex h-9 items-center gap-1 rounded-full bg-ink px-3 text-xs font-semibold text-white shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                className="pointer-events-auto inline-flex h-9 items-center gap-1 rounded-pill border border-hairline bg-ink px-3 text-xs font-semibold text-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>رسائل جديدة</span>

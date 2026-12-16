@@ -125,9 +125,8 @@ export async function sendCaseRequest({
   }
 }
 
-// Patient-initiated request from a student's offer. Uses one setDoc and does
-// not touch cases.requestCount or cases.updatedAt (rules only allow the
-// student's own write to bump requestCount).
+// Patient-initiated request from a student's offer. Atomically creates the
+// request document and increments cases.requestCount by 1 in one transaction.
 export async function openRequestFromOffer({
   caseItem,
   student,
@@ -140,14 +139,10 @@ export async function openRequestFromOffer({
 
   const requestId = `${caseItem.id}_${studentId}`
   const requestRef = doc(db, 'caseRequests', requestId)
-  const existingSnap = await getDoc(requestRef)
-  if (existingSnap.exists()) {
-    throw new Error('already-exists')
-  }
-
+  const caseRef = doc(db, 'cases', caseItem.id)
   const trimmedMessage = String(message || '').trim().slice(0, 300)
 
-  await setDoc(requestRef, {
+  const payload = {
     caseId: caseItem.id,
     patientId: caseItem.patientId,
     studentId,
@@ -160,6 +155,22 @@ export async function openRequestFromOffer({
     status: 'pending',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
+  }
+
+  await runTransaction(db, async (tx) => {
+    const existing = await tx.get(requestRef)
+    if (existing.exists()) {
+      throw new Error('already-exists')
+    }
+    const caseSnap = await tx.get(caseRef)
+    if (!caseSnap.exists()) {
+      throw new Error('case-missing')
+    }
+    tx.set(requestRef, payload)
+    tx.update(caseRef, {
+      requestCount: (caseSnap.data().requestCount ?? 0) + 1,
+      updatedAt: serverTimestamp(),
+    })
   })
 
   return requestId

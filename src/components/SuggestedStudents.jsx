@@ -153,7 +153,7 @@ export default function SuggestedStudents({ caseItem }) {
     <section className="flex flex-col gap-2 text-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xl leading-[1.45] font-bold text-ink">
+          <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
             طلبة مناسبين
           </h2>
           {aiResult && <AiBadge />}
@@ -161,7 +161,7 @@ export default function SuggestedStudents({ caseItem }) {
             <Button
               variant="ghost"
               onClick={handleRevertAi}
-              className="h-9 min-h-9 px-2 text-sm text-brand-700"
+              className="h-9 min-h-9 px-2 text-sm text-ink-text"
             >
               {AI_LABELS.revert}
             </Button>
@@ -185,26 +185,26 @@ export default function SuggestedStudents({ caseItem }) {
         <p
           role="status"
           aria-live="polite"
-          className="text-xs leading-[1.6] font-medium text-muted"
+          className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {aiSlow
             ? `${AI_LABELS.panelStatus} ${AI_LABELS.slowClause}`
             : AI_LABELS.panelStatus}
         </p>
       ) : !loading && rows.length === 0 ? (
-        <p className="text-xs leading-[1.6] font-medium text-muted">
+        <p className="text-xs leading-[1.6] font-medium text-ink-muted">
           مفيش اقتراحات دلوقتي
         </p>
       ) : aiResult ? (
-        <p className="text-xs leading-[1.6] font-medium text-muted">
+        <p className="text-xs leading-[1.6] font-medium text-ink-muted">
           مرتّبة بالذكاء الاصطناعي
         </p>
       ) : !loading && !nearby && nearest ? (
-        <p className="text-xs leading-[1.6] font-medium text-muted">
+        <p className="text-xs leading-[1.6] font-medium text-ink-muted">
           {nearestLine}
         </p>
       ) : (
-        <p className="text-xs leading-[1.6] font-medium text-muted">
+        <p className="text-xs leading-[1.6] font-medium text-ink-muted">
           الأقرب لك
         </p>
       )}
@@ -212,7 +212,7 @@ export default function SuggestedStudents({ caseItem }) {
       {aiFallback && (
         <p
           role="status"
-          className="text-xs leading-[1.6] font-medium text-muted"
+          className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {aiFallback}
         </p>
@@ -224,25 +224,25 @@ export default function SuggestedStudents({ caseItem }) {
             <div
               key={idx}
               aria-hidden="true"
-              className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3"
+              className="flex items-center gap-3 rounded-xl border border-hairline bg-surface p-3"
             >
-              <div className="h-10 w-10 shrink-0 rounded-full bg-sunken animate-pulse" />
+              <div className="h-10 w-10 shrink-0 rounded-full bg-skeleton animate-pulse" />
               <div className="flex flex-1 flex-col gap-1">
-                <div className="h-4 w-28 rounded-xl bg-sunken animate-pulse" />
-                <div className="h-3 w-44 rounded-xl bg-sunken animate-pulse" />
+                <div className="h-4 w-28 rounded-xl bg-skeleton animate-pulse" />
+                <div className="h-3 w-44 rounded-xl bg-skeleton animate-pulse" />
               </div>
             </div>
           ))}
         </div>
       ) : displayedRows.length === 0 ? (
         <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
             <Users size={24} strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <p className="text-base font-semibold text-ink">
+          <p className="text-base font-semibold text-ink-text">
             مفيش طلبة في المنطقة دي لسه
           </p>
-          <p className="text-sm leading-[1.7] text-muted">
+          <p className="text-sm leading-[1.7] text-ink-muted">
             أول ما حد يسجل هيظهر هنا.
           </p>
         </div>
@@ -262,14 +262,14 @@ export default function SuggestedStudents({ caseItem }) {
                 <Link
                   key={studentId}
                   to={`/u/${studentId}`}
-                  className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 min-h-11 hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                  className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface p-3 min-h-11 transition-colors duration-150 ease-out hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                 >
                   <Avatar src={student.avatar} name={student.name} size={40} />
                   <div className="min-w-0 flex-1 flex flex-col gap-0.5 text-start">
-                    <span className="truncate text-sm font-semibold text-ink">
+                    <span className="truncate text-sm font-semibold text-ink-text">
                       {student.name}
                     </span>
-                    <span className="truncate text-xs leading-[1.6] font-medium text-muted">
+                    <span className="truncate text-xs leading-[1.6] font-medium text-ink-muted">
                       {student.faculty} · سنة {student.year}
                     </span>
                     <div className="flex items-center gap-2">
@@ -280,17 +280,17 @@ export default function SuggestedStudents({ caseItem }) {
                       />
                     </div>
                     {aiReason ? (
-                      <span className="inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-body">
+                      <span className="inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-ink-text">
                         <Sparkles
                           size={12}
                           strokeWidth={1.75}
                           aria-hidden="true"
-                          className="shrink-0 text-brand-500"
+                          className="shrink-0 text-ink-text"
                         />
                         <span className="truncate">{aiReason}</span>
                       </span>
                     ) : fallbackReasons ? (
-                      <span className="line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
+                      <span className="line-clamp-1 text-xs leading-[1.6] font-medium text-ink-muted">
                         {fallbackReasons}
                       </span>
                     ) : null}
@@ -300,7 +300,7 @@ export default function SuggestedStudents({ caseItem }) {
             })}
           </div>
           {aiResult && (
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               {AI_LABELS.honesty}
             </p>
           )}

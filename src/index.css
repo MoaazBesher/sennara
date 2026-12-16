@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Cairo", ui-sans-serif, system-ui, sans-serif;
 
-  /* brand (teal) */
+  /* brand (teal) — kept until component pass */
   --color-brand-50:  #ecfeff;
   --color-brand-100: #cffafe;
   --color-brand-200: #a5f3fc;
@@ -13,28 +16,111 @@
   --color-brand-800: #155e75;
   --color-brand-900: #164e63;
 
-  /* neutrals (slate) */
-  --color-ink:      #0f172a; /* headings, primary text */
+  /* neutrals (slate) — kept until component pass */
   --color-body:     #334155; /* body text */
   --color-muted:    #64748b; /* secondary text, timestamps */
   --color-faint:    #94a3b8; /* placeholders, disabled text */
   --color-line:     #e2e8f0; /* borders, dividers */
   --color-surface:  #ffffff; /* cards, bars */
-  --color-canvas:   #f8fafc; /* page background */
   --color-sunken:   #f1f5f9; /* chips, skeletons, inputs on white */
 
-  /* semantic */
-  --color-success:    #15803d;
-  --color-success-bg: #dcfce7;
-  --color-warning:    #b45309;
-  --color-warning-bg: #fef3c7;
-  --color-danger:     #b91c1c;
-  --color-danger-bg:  #fee2e2;
+  /* semantic — updated to X spec values; soft variants are 10% alpha for badge fills */
+  --color-success:      #00ba7c;
+  --color-success-soft: rgba(0, 186, 124, 0.1);
+  --color-success-bg:   #dcfce7;
+  --color-warning:      #ffd400;
+  --color-warning-soft: rgba(255, 212, 0, 0.1);
+  --color-warning-bg:   #fef3c7;
+  --color-danger:       #f4212e;
+  --color-danger-soft:  rgba(244, 33, 46, 0.1);
+  --color-danger-bg:    #fee2e2;
+
+  /* component-pass interaction & surface tokens */
+  /* --color-cta-hover light (#272c30) is the one invented value in this pass */
+  --color-cta-hover:     #272c30;
+  --color-hover-overlay: rgba(15, 20, 25, 0.1);
+  --color-skeleton:      #eff3f4;
+  --color-card-hover:    #f7f9f9;
+  --color-focus:         #1d9bf0;
+
+  /* X spec light tokens (published 19 May 2026) */
+  --color-canvas:          #ffffff;
+  --color-ink:             #000000;
+  --color-ink-text:        #0f1419;
+  --color-ink-muted:       #536471;
+  --color-ink-subtle:      #829aab;
+  --color-hairline:        #cfd9de;
+  --color-hairline-strong: #536471;
+  --color-elevated:        #ffffff;
+  --color-link:            #1d9bf0;
+
+  /* X spec type scale (weights: display-xl/md/heading-sm/body-md 700, body-sm 500, body-xs/caption 400) */
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 84px;
+  --text-display-xl--letter-spacing: -1.2px;
+
+  --text-display-md: 31px;
+  --text-display-md--line-height: 36px;
+  --text-display-md--letter-spacing: 0px;
+
+  --text-heading-sm: 17px;
+  --text-heading-sm--line-height: 20px;
+
+  --text-body-md: 15px;
+  --text-body-md--line-height: 20px;
+
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 20px;
+
+  --text-body-xs: 15px;
+  --text-body-xs--line-height: 20px;
+
+  --text-caption: 11px;
+  --text-caption--line-height: 12px;
+
+  /* X spec radius */
+  --radius-pill: 9999px;
+}
+
+:root {
+  --color-canvas:          #ffffff;
+  --color-surface:         #ffffff;
+  --color-elevated:        #ffffff;
+  --color-hairline:        #cfd9de;
+  --color-hairline-strong: #536471;
+  --color-ink:             #000000;
+  --color-ink-text:        #0f1419;
+  --color-ink-muted:       #536471;
+  --color-ink-subtle:      #829aab;
+  --color-link:            #1d9bf0;
+  --color-cta-hover:       #272c30;
+  --color-hover-overlay:   rgba(15, 20, 25, 0.1);
+  --color-skeleton:        #eff3f4;
+  --color-card-hover:      #f7f9f9;
+  --color-focus:           #1d9bf0;
+}
+
+/* Dark tokens: documented addition from x.com readings (not in the light-only spec) */
+.dark {
+  --color-canvas:          #000000;
+  --color-surface:         #16181c;
+  --color-elevated:        #202327;
+  --color-hairline:        #2f3336;
+  --color-hairline-strong: #536471;
+  --color-ink:             #ffffff;
+  --color-ink-text:        #e7e9ea;
+  --color-ink-muted:       #71767b;
+  --color-link:            #1d9bf0;
+  --color-cta-hover:       #d7dbdc;
+  --color-hover-overlay:   rgba(231, 233, 234, 0.1);
+  --color-skeleton:        #202327;
+  --color-card-hover:      #1c1f23;
+  --color-focus:           #1d9bf0;
 }
 
 @layer base {
   html { font-family: var(--font-sans); }
-  body { background: var(--color-canvas); color: var(--color-body); }
+  body { background: var(--color-canvas); color: var(--color-ink-text); }
   h1, h2, h3, h4 { color: var(--color-ink); }
 }
 

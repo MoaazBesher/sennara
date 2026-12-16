@@ -13,7 +13,7 @@ export default function Avatar({ src, name = '', size = 32 }) {
   if (typeof src === 'string' && src.length > 0) {
     return (
       <div
-        className={`shrink-0 overflow-hidden rounded-full border border-line bg-sunken ${sizeClass}`}
+        className={`shrink-0 overflow-hidden rounded-full border border-hairline bg-skeleton ${sizeClass}`}
       >
         <img
           src={src}
@@ -27,7 +27,7 @@ export default function Avatar({ src, name = '', size = 32 }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full border border-line bg-brand-100 font-bold text-brand-800 ${sizeClass}`}
+      className={`flex shrink-0 items-center justify-center rounded-full border border-hairline bg-skeleton font-bold text-ink-text ${sizeClass}`}
     >
       {initial}
     </div>

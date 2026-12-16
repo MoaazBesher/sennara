@@ -48,19 +48,19 @@ export default function ReviewForm({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
-      <h2 className="text-xl leading-[1.45] font-bold text-ink">
+    <section className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
+      <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
         قيّم الطالب
       </h2>
 
       <div className="flex items-center gap-2">
         <Avatar src={studentAvatar} name={studentName} size={40} />
-        <span className="text-base font-semibold text-ink">{studentName}</span>
+        <span className="text-base font-semibold text-ink-text">{studentName}</span>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-sm leading-[1.7] font-semibold text-ink">
+          <span className="text-sm leading-[1.7] font-semibold text-ink-text">
             التقييم
           </span>
           <StarRating
@@ -73,7 +73,7 @@ export default function ReviewForm({
         <div className="flex flex-col gap-1">
           <label
             htmlFor={commentId}
-            className="text-sm leading-[1.7] font-semibold text-ink"
+            className="text-sm leading-[1.7] font-semibold text-ink-text"
           >
             تعليق (اختياري)
           </label>
@@ -84,9 +84,9 @@ export default function ReviewForm({
             placeholder="احكي تجربتك مع الطالب باختصار"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            className="min-h-[120px] w-full resize-none rounded-xl border border-line bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint"
+            className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
           />
-          <p className="text-xs leading-[1.6] font-medium text-muted text-end">
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
             {comment.length}/400
           </p>
         </div>

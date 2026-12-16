@@ -96,7 +96,7 @@ export default function PublicProfile() {
         <div>
           <Link
             to={backPath}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-[15px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-1 rounded-pill px-2 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
             <ChevronLeft
               size={20}
@@ -109,36 +109,36 @@ export default function PublicProfile() {
         </div>
 
         {loading ? (
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 md:p-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
             <div className="flex items-center gap-4">
-              <div className="h-24 w-24 shrink-0 rounded-full bg-sunken animate-pulse" />
+              <div className="h-24 w-24 shrink-0 rounded-full bg-skeleton animate-pulse" />
               <div className="flex flex-col gap-2">
-                <div className="h-7 w-40 rounded-xl bg-sunken animate-pulse" />
-                <div className="h-4 w-56 rounded-xl bg-sunken animate-pulse" />
+                <div className="h-7 w-40 rounded-xl bg-skeleton animate-pulse" />
+                <div className="h-4 w-56 rounded-xl bg-skeleton animate-pulse" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="h-20 rounded-xl bg-sunken animate-pulse" />
-              <div className="h-20 rounded-xl bg-sunken animate-pulse" />
+              <div className="h-20 rounded-xl bg-skeleton animate-pulse" />
+              <div className="h-20 rounded-xl bg-skeleton animate-pulse" />
             </div>
           </div>
         ) : error ? (
           <FormError message={error} />
         ) : notFound || !student ? (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <p className="text-base font-semibold text-ink">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-6">
+            <p className="text-base font-semibold text-ink-text">
               الصفحة دي مش موجودة.
             </p>
             <Link
               to={backPath}
-              className="inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
               رجوع
             </Link>
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+            <div className="flex flex-col gap-6 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Avatar
                   src={student.avatar}
@@ -146,27 +146,27 @@ export default function PublicProfile() {
                   size={96}
                 />
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+                  <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
                     {student.name}
                   </h1>
-                  <p className="text-sm leading-[1.7] text-muted">
+                  <p className="text-sm leading-[1.7] text-ink-muted">
                     {student.faculty} · {student.university} · سنة {student.year}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="flex flex-col gap-1 rounded-xl bg-sunken p-4">
-                  <span className="text-xs leading-[1.6] font-medium text-muted">
+                <div className="flex flex-col gap-1 rounded-xl bg-skeleton p-4">
+                  <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                     حالات اتقيّمت
                   </span>
-                  <span className="text-xl leading-[1.45] font-bold text-ink">
+                  <span className="text-xl leading-[1.45] font-bold text-ink-text">
                     {Number(student.ratingCount ?? 0)}
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-1 rounded-xl bg-sunken p-4">
-                  <span className="text-xs leading-[1.6] font-medium text-muted">
+                <div className="flex flex-col gap-1 rounded-xl bg-skeleton p-4">
+                  <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                     التقييم
                   </span>
                   {Number(student.ratingCount ?? 0) > 0 ? (
@@ -176,7 +176,7 @@ export default function PublicProfile() {
                       readOnly
                     />
                   ) : (
-                    <span className="text-base leading-[1.6] font-bold text-ink">
+                    <span className="text-base leading-[1.6] font-bold text-ink-text">
                       لسه مفيش تقييم
                     </span>
                   )}
@@ -186,14 +186,14 @@ export default function PublicProfile() {
               {Array.isArray(student.serviceAreas) &&
                 student.serviceAreas.length > 0 && (
                   <div className="flex flex-col gap-2">
-                    <span className="text-sm leading-[1.7] font-semibold text-ink">
+                    <span className="text-sm leading-[1.7] font-semibold text-ink-text">
                       مناطق الخدمة
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {student.serviceAreas.map((area) => (
                         <span
                           key={area}
-                          className="inline-flex h-7 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800"
+                          className="inline-flex h-7 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text"
                         >
                           {area}
                         </span>
@@ -203,7 +203,7 @@ export default function PublicProfile() {
                 )}
 
               {student.bio && (
-                <p className="text-base leading-[1.75] text-body whitespace-pre-line">
+                <p className="text-base leading-[1.75] text-ink-text whitespace-pre-line">
                   {student.bio}
                 </p>
               )}
@@ -211,7 +211,7 @@ export default function PublicProfile() {
 
             {visibleReviews.length > 0 && (
               <section className="flex flex-col gap-4">
-                <h2 className="text-xl leading-[1.45] font-bold text-ink">
+                <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
                   التقييمات
                 </h2>
                 <ReviewList

@@ -7,10 +7,10 @@ import Avatar from './Avatar'
 import Button from './Button'
 
 const REQUEST_STATUS_BADGES = {
-  pending: { label: 'قيد المراجعة', className: 'bg-sunken text-muted' },
-  accepted: { label: 'مقبول', className: 'bg-success-bg text-success' },
-  rejected: { label: 'مرفوض', className: 'bg-danger-bg text-danger' },
-  withdrawn: { label: 'ملغي', className: 'bg-sunken text-muted' },
+  pending: { label: 'قيد المراجعة', className: 'bg-skeleton text-ink-muted' },
+  accepted: { label: 'مقبول', className: 'bg-success-soft text-success' },
+  rejected: { label: 'مرفوض', className: 'bg-danger-soft text-danger' },
+  withdrawn: { label: 'ملغي', className: 'bg-skeleton text-ink-muted' },
 }
 
 export default function RequestRow({
@@ -46,18 +46,18 @@ export default function RequestRow({
   }, [request?.studentId])
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar src={studentAvatar} name={request.studentName} size={40} />
           <div className="min-w-0">
             <Link
               to={`/u/${request.studentId}`}
-              className="text-base font-semibold text-ink hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="text-base font-semibold text-ink-text hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {request.studentName}
             </Link>
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               {request.studentFaculty} · سنة {request.studentYear} ·{' '}
               {timeAgo(request.createdAt)}
             </p>
@@ -65,14 +65,14 @@ export default function RequestRow({
         </div>
 
         <span
-          className={`inline-flex h-6 shrink-0 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+          className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
         >
           {statusInfo.label}
         </span>
       </div>
 
       {request.message && (
-        <p className="text-sm leading-[1.7] text-body">
+        <p className="text-sm leading-[1.7] text-ink-text">
           {request.message}
         </p>
       )}

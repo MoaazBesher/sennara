@@ -176,11 +176,11 @@ export default function RequestFromOfferSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-from-offer-title"
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-start shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)]"
+        className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6 text-start"
       >
         <h2
           id="request-from-offer-title"
-          className="text-lg leading-[1.5] font-semibold text-ink"
+          className="text-lg leading-[1.5] font-semibold text-ink-text"
         >
           طلب من {student.name || 'الطالب'}
         </h2>
@@ -191,7 +191,7 @@ export default function RequestFromOfferSheet({
           </div>
         ) : openCases.length === 0 ? (
           <div className="mt-4 flex flex-col gap-4">
-            <p className="text-sm leading-[1.7] text-body">
+            <p className="text-sm leading-[1.7] text-ink-text">
               محتاج تنشر حالة الأول عشان تبعت طلب.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
@@ -216,7 +216,7 @@ export default function RequestFromOfferSheet({
           </div>
         ) : step === 1 ? (
           <div className="mt-4 flex flex-col gap-4">
-            <p className="text-sm leading-[1.7] font-semibold text-ink">
+            <p className="text-sm leading-[1.7] font-semibold text-ink-text">
               اختار الحالة المفتوحة
             </p>
 
@@ -230,16 +230,16 @@ export default function RequestFromOfferSheet({
                     type="button"
                     onClick={() => setSelectedCaseId(c.id)}
                     aria-pressed={selected}
-                    className={`flex flex-col gap-0.5 rounded-xl border p-3 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    className={`flex flex-col gap-0.5 rounded-xl border p-3 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                       selected
-                        ? 'border-brand-700 bg-brand-50'
-                        : 'border-line bg-surface hover:bg-sunken'
+                        ? 'border-ink bg-card-hover'
+                        : 'border-hairline bg-surface hover:bg-card-hover'
                     }`}
                   >
-                    <span className="text-sm font-semibold text-ink">
+                    <span className="text-sm font-semibold text-ink-text">
                       {c.title}
                     </span>
-                    <span className="text-xs leading-[1.6] font-medium text-muted">
+                    <span className="text-xs leading-[1.6] font-medium text-ink-muted">
                       {typeLabel} · {c.city}
                     </span>
                   </button>
@@ -275,7 +275,7 @@ export default function RequestFromOfferSheet({
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={messageId}
-                className="text-sm leading-[1.7] font-semibold text-ink"
+                className="text-sm leading-[1.7] font-semibold text-ink-text"
               >
                 رسالة للطالب (اختياري)
               </label>
@@ -286,9 +286,9 @@ export default function RequestFromOfferSheet({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="اكتب أي تفاصيل تساعد الطالب"
-                className="min-h-[120px] w-full resize-none rounded-xl border border-line bg-surface px-3 py-3 text-base leading-[1.7] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint"
+                className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
               />
-              <p className="text-xs leading-[1.6] font-medium text-muted text-end">
+              <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
                 {message.length}/300
               </p>
             </div>

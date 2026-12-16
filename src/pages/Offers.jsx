@@ -114,7 +114,7 @@ export default function Offers() {
   return (
     <AppShell>
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl leading-[1.35] font-bold text-ink text-start">
+        <h1 className="text-2xl leading-[1.35] font-bold text-ink-text text-start">
           الطلبة المتاحين
         </h1>
 
@@ -128,10 +128,10 @@ export default function Offers() {
           </div>
         ) : sortedRows.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Users size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               مفيش طلبة متاحين دلوقتي. أول ما حد ينشر عرضه هيظهر هنا.
             </p>
             <Button variant="secondary" disabled>
@@ -140,7 +140,7 @@ export default function Offers() {
           </div>
         ) : showOnlyNearest ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm leading-[1.7] text-muted text-start">
+            <p className="text-sm leading-[1.7] text-ink-muted text-start">
               مفيش طلبة قريبين منك دلوقتي، أقرب حد{' '}
               {nearestRow.offer.student?.name || 'طالب'} على بعد{' '}
               {nearestDistance}.

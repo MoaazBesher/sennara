@@ -310,17 +310,17 @@ export default function CasesFeed() {
         />
         {reason &&
           (isAiReason ? (
-            <p className="mt-1 inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-body">
+            <p className="mt-1 inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-ink-text">
               <Sparkles
                 size={12}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="shrink-0 text-brand-500"
+                className="shrink-0 text-ink-text"
               />
               <span className="truncate">{reason}</span>
             </p>
           ) : (
-            <p className="mt-1 line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
+            <p className="mt-1 line-clamp-1 text-xs leading-[1.6] font-medium text-ink-muted">
               {reason}
             </p>
           ))}
@@ -348,10 +348,10 @@ export default function CasesFeed() {
     <AppShell>
       <div className="flex flex-col gap-4 text-start">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-[1.4] font-bold text-ink">
+          <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
             الحالات المتاحة
           </h1>
-          <p className="text-sm leading-[1.7] text-muted">
+          <p className="text-sm leading-[1.7] text-ink-muted">
             حالات مريض محتاجة طالب. الاسم مخفي لحد ما المريض يختار.
           </p>
         </div>
@@ -360,17 +360,17 @@ export default function CasesFeed() {
           <div
             role="tablist"
             aria-label="عرض الحالات"
-            className="inline-flex w-full rounded-xl bg-sunken p-1 sm:w-auto"
+            className="inline-flex w-full rounded-pill border border-hairline bg-skeleton p-1 sm:w-auto"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'matched'}
               onClick={() => setActiveTab('matched')}
-              className={`flex-1 cursor-pointer rounded-lg px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:flex-none ${
+              className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
                 activeTab === 'matched'
-                  ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
-                  : 'text-muted hover:text-ink'
+                  ? 'bg-surface text-ink-text'
+                  : 'text-ink-muted hover:text-ink-text'
               }`}
             >
               مناسب ليك
@@ -380,10 +380,10 @@ export default function CasesFeed() {
               role="tab"
               aria-selected={activeTab === 'all'}
               onClick={() => setActiveTab('all')}
-              className={`flex-1 cursor-pointer rounded-lg px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:flex-none ${
+              className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
                 activeTab === 'all'
-                  ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
-                  : 'text-muted hover:text-ink'
+                  ? 'bg-surface text-ink-text'
+                  : 'text-ink-muted hover:text-ink-text'
               }`}
             >
               الكل
@@ -407,7 +407,7 @@ export default function CasesFeed() {
           <p
             role="status"
             aria-live="polite"
-            className="text-xs leading-[1.6] font-medium text-muted"
+            className="text-xs leading-[1.6] font-medium text-ink-muted"
           >
             {aiSlow
               ? `${AI_LABELS.feedStatus} ${AI_LABELS.slowClause}`
@@ -416,7 +416,7 @@ export default function CasesFeed() {
         )}
 
         {!loading && activeListCount === 0 && (
-          <p className="text-xs leading-[1.6] font-medium text-muted">
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
             مفيش اقتراحات دلوقتي
           </p>
         )}
@@ -424,7 +424,7 @@ export default function CasesFeed() {
         {activeFallback && (
           <p
             role="status"
-            className="text-xs leading-[1.6] font-medium text-muted"
+            className="text-xs leading-[1.6] font-medium text-ink-muted"
           >
             {activeFallback}
           </p>
@@ -435,10 +435,10 @@ export default function CasesFeed() {
             type="button"
             aria-pressed={selectedType === ''}
             onClick={() => setSelectedType('')}
-            className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+            className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
               selectedType === ''
-                ? 'border-brand-700 bg-brand-50 text-brand-800'
-                : 'border-line bg-surface text-body hover:bg-sunken'
+                ? 'border-ink bg-ink text-canvas'
+                : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
             }`}
           >
             كل الأنواع
@@ -451,10 +451,10 @@ export default function CasesFeed() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedType(item.value)}
-                className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+                className={`min-h-11 cursor-pointer rounded-pill border px-3 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
                   active
-                    ? 'border-brand-700 bg-brand-50 text-brand-800'
-                    : 'border-line bg-surface text-body hover:bg-sunken'
+                    ? 'border-ink bg-ink text-canvas'
+                    : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                 }`}
               >
                 {item.label}
@@ -504,10 +504,10 @@ export default function CasesFeed() {
           </div>
         ) : cases.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               {activeTab === 'matched'
                 ? 'مفيش حالات لسه.'
                 : 'لسه مفيش حالات متاحة. ارجع بعد شوية.'}
@@ -515,7 +515,7 @@ export default function CasesFeed() {
             {activeTab === 'matched' && role === 'patient' && (
               <Link
                 to="/cases/new"
-                className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
               >
                 انشر حالة
               </Link>
@@ -524,10 +524,10 @@ export default function CasesFeed() {
         ) : activeTab === 'all' ? (
           displayedAllCases.length === 0 ? (
             <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
                 <Search size={24} strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <p className="text-base font-semibold text-ink">
+              <p className="text-base font-semibold text-ink-text">
                 مفيش حالات بالمواصفات دي. جرّب تشيل فلتر.
               </p>
               <Button variant="secondary" onClick={clearFilters} className="mt-2">
@@ -538,14 +538,14 @@ export default function CasesFeed() {
             <div className="flex flex-col gap-4">
               {allAiResult && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[13px] font-semibold text-brand-800 text-start">
+                  <h2 className="text-[13px] font-semibold text-ink-text text-start">
                     مرتّبة بالذكاء الاصطناعي
                   </h2>
                   <AiBadge />
                   <Button
                     variant="ghost"
                     onClick={() => handleRevertAi('all')}
-                    className="h-9 min-h-9 px-2 text-sm text-brand-700"
+                    className="h-9 min-h-9 px-2 text-sm text-ink-text"
                   >
                     {AI_LABELS.revert}
                   </Button>
@@ -564,7 +564,7 @@ export default function CasesFeed() {
               </div>
 
               {allAiResult && (
-                <p className="text-xs leading-[1.6] font-medium text-muted">
+                <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                   {AI_LABELS.honesty}
                 </p>
               )}
@@ -584,10 +584,10 @@ export default function CasesFeed() {
           )
         ) : rankedRows.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-skeleton text-ink-text">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <p className="text-base font-semibold text-ink">
+            <p className="text-base font-semibold text-ink-text">
               مفيش حالات بالمواصفات دي. جرّب تشيل فلتر.
             </p>
             {isFiltered && (
@@ -599,7 +599,7 @@ export default function CasesFeed() {
         ) : (
           <div className="flex flex-col">
             {!nearby && nearestLine && (
-              <p className="mb-2 text-xs leading-[1.6] font-medium text-muted">
+              <p className="mb-2 text-xs leading-[1.6] font-medium text-ink-muted">
                 {nearestLine}
               </p>
             )}
@@ -607,7 +607,7 @@ export default function CasesFeed() {
             {topRows.length > 0 && (
               <>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <h2 className="text-[13px] font-semibold text-brand-800 text-start">
+                  <h2 className="text-[13px] font-semibold text-ink-text text-start">
                     {matchedAiResult ? 'مرتّبة بالذكاء الاصطناعي' : 'الأقرب لك'}
                   </h2>
                   {matchedAiResult && <AiBadge />}
@@ -615,7 +615,7 @@ export default function CasesFeed() {
                     <Button
                       variant="ghost"
                       onClick={() => handleRevertAi('matched')}
-                      className="h-9 min-h-9 px-2 text-sm text-brand-700"
+                      className="h-9 min-h-9 px-2 text-sm text-ink-text"
                     >
                       {AI_LABELS.revert}
                     </Button>
@@ -639,7 +639,7 @@ export default function CasesFeed() {
                 </div>
 
                 {matchedAiResult && (
-                  <p className="mt-2 text-xs leading-[1.6] font-medium text-muted">
+                  <p className="mt-2 text-xs leading-[1.6] font-medium text-ink-muted">
                     {AI_LABELS.honesty}
                   </p>
                 )}
@@ -648,7 +648,7 @@ export default function CasesFeed() {
 
             {restRows.length > 0 && (
               <>
-                <h2 className="mt-6 mb-2 border-t border-line pt-4 text-[13px] font-semibold text-muted text-start">
+                <h2 className="mt-6 mb-2 border-t border-hairline pt-4 text-[13px] font-semibold text-ink-muted text-start">
                   باقي الحالات
                 </h2>
                 <div className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''}`}>

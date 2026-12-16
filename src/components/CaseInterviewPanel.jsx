@@ -162,33 +162,33 @@ export default function CaseInterviewPanel({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 text-start">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AiMark size={16} />
-          <h2 className="text-sm font-bold text-ink">مساعد كتابة الوصف</h2>
+          <h2 className="text-sm font-bold text-ink-text">مساعد كتابة الوصف</h2>
         </div>
 
         {isConversationOpen && currentQuestion && (
-          <span className="text-xs leading-[1.6] font-medium text-muted">
+          <span className="text-xs leading-[1.6] font-medium text-ink-muted">
             سؤال {questionNumber} من {MAX_QUESTIONS}
           </span>
         )}
       </div>
 
       {draft ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-canvas p-4">
+        <div className="flex flex-col gap-3 rounded-xl border border-hairline bg-canvas p-4">
           <div>
             <AiBadge label="مكتوب بالذكاء الاصطناعي" />
           </div>
 
-          <p className="text-base leading-[1.7] text-ink">{draft}</p>
+          <p className="text-base leading-[1.7] text-ink-text">{draft}</p>
 
           <div className="flex flex-col gap-1">
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               راجعه وعدّله زي ما تحب.
             </p>
-            <p className="text-xs leading-[1.6] font-semibold text-ink">
+            <p className="text-xs leading-[1.6] font-semibold text-ink-text">
               اقتراح آلي، مش تشخيص. القرار للطبيب.
             </p>
           </div>
@@ -209,7 +209,7 @@ export default function CaseInterviewPanel({
               {userAnswers.map((item, idx) => (
                 <div
                   key={`${idx}-${item.text.slice(0, 16)}`}
-                  className="rounded-xl bg-sunken px-3 py-2 text-sm text-body"
+                  className="rounded-xl bg-skeleton px-3 py-2 text-sm text-ink-text"
                 >
                   {item.text}
                 </div>
@@ -218,7 +218,7 @@ export default function CaseInterviewPanel({
           )}
 
           {currentQuestion && (
-            <p className="text-base leading-[1.7] font-semibold text-ink">
+            <p className="text-base leading-[1.7] font-semibold text-ink-text">
               {currentQuestion}
             </p>
           )}
@@ -238,7 +238,7 @@ export default function CaseInterviewPanel({
           />
 
           {userAnswers.length === 0 && (
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               كلامك بيبعت لخدمة تحليل خارجية لما تدوس التالي.
             </p>
           )}
@@ -254,14 +254,14 @@ export default function CaseInterviewPanel({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-sm leading-[1.7] text-body">
+          <p className="text-sm leading-[1.7] text-ink-text">
             هنسألك كام سؤال سريع ونكتبلك وصف جاهز للحالة.
           </p>
-          <p className="text-xs leading-[1.6] font-medium text-muted">
+          <p className="text-xs leading-[1.6] font-medium text-ink-muted">
             كلامك بيبعت لخدمة تحليل خارجية لما تدوس التالي.
           </p>
           {!caseType && (
-            <p className="text-xs leading-[1.6] font-medium text-muted">
+            <p className="text-xs leading-[1.6] font-medium text-ink-muted">
               اختر نوع الحالة الأول عشان تبدأ.
             </p>
           )}
@@ -279,7 +279,7 @@ export default function CaseInterviewPanel({
       {errorMessage && (
         <p
           role="status"
-          className="text-xs leading-[1.6] font-medium text-muted"
+          className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {errorMessage}
         </p>

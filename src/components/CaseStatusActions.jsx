@@ -1,8 +1,8 @@
 import Button from './Button'
 
 const STATUS_BADGES = {
-  matched: { label: 'تم التطابق', className: 'bg-brand-100 text-brand-800' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-bg text-warning' },
+  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
+  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
 }
 
 export default function CaseStatusActions({
@@ -18,13 +18,13 @@ export default function CaseStatusActions({
   const statusInfo = STATUS_BADGES[status]
 
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-start shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
+    <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg leading-[1.5] font-semibold text-ink">
+        <h2 className="text-lg leading-[1.5] font-semibold text-ink-text">
           الحالة
         </h2>
         <span
-          className={`inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold ${statusInfo.className}`}
+          className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
         >
           {statusInfo.label}
         </span>

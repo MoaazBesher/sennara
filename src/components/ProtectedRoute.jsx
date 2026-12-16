@@ -8,8 +8,8 @@ export default function ProtectedRoute({ children, allow }) {
     return (
       <main className="mx-auto w-full max-w-[680px] px-4 py-6 md:px-6">
         <div className="flex flex-col gap-4">
-          <div className="h-8 w-40 rounded-xl bg-sunken animate-pulse" />
-          <div className="h-24 w-full rounded-2xl bg-sunken animate-pulse" />
+          <div className="h-8 w-40 rounded-xl bg-skeleton animate-pulse" />
+          <div className="h-24 w-full rounded-2xl bg-skeleton animate-pulse" />
         </div>
       </main>
     )

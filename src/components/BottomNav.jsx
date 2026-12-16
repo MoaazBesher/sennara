@@ -4,7 +4,7 @@ export default function BottomNav({ items }) {
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <div className="flex items-center justify-around">
         {items.map((item) => {
@@ -14,10 +14,10 @@ export default function BottomNav({ items }) {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex h-16 flex-1 flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
+                `flex h-16 flex-1 flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${
                   isActive
-                    ? 'font-semibold text-brand-700'
-                    : 'font-medium text-muted'
+                    ? 'font-bold text-ink-text'
+                    : 'font-medium text-ink-muted'
                 }`
               }
             >

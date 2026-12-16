@@ -41,7 +41,7 @@ export default function MessageComposer({ onSend, sending = false, disabled = fa
         e.preventDefault()
         submit()
       }}
-      className="mb-16 border-t border-line bg-surface p-2 md:mb-0 md:p-4"
+      className="mb-16 border-t border-hairline bg-surface p-2 md:mb-0 md:p-4"
     >
       <div className="flex items-end gap-2">
         <textarea
@@ -57,14 +57,14 @@ export default function MessageComposer({ onSend, sending = false, disabled = fa
             adjustHeight(e.target)
           }}
           onKeyDown={handleKeyDown}
-          className="min-h-11 max-h-28 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base leading-[1.6] text-ink text-start placeholder:text-faint transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-sunken disabled:text-faint"
+          className="min-h-11 max-h-28 w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-2 text-base leading-[1.6] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
         />
 
         <button
           type="submit"
           disabled={!canSend}
           aria-label="ابعت"
-          className="flex h-11 w-11 min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-700 text-white transition-[background-color,opacity] duration-150 ease-out hover:bg-brand-800 active:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          className="flex h-11 w-11 min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-ink text-canvas transition-[background-color,opacity] duration-150 ease-out hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
         >
           {sending ? (
             <Spinner size={20} />

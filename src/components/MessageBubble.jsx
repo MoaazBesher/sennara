@@ -22,8 +22,8 @@ export default function MessageBubble({ message, isMine }) {
       <div
         className={`max-w-[80%] rounded-2xl px-3 py-2 text-start ${
           isMine
-            ? 'ms-auto bg-brand-700 text-white'
-            : 'me-auto border border-line bg-surface text-ink'
+            ? 'ms-auto bg-ink text-canvas'
+            : 'me-auto bg-skeleton text-ink-text'
         }`}
       >
         <p className="text-base leading-[1.75] whitespace-pre-wrap break-words">
@@ -32,7 +32,7 @@ export default function MessageBubble({ message, isMine }) {
         {timeText && (
           <p
             className={`mt-1 text-[11px] leading-[1.2] ${
-              isMine ? 'text-white/70' : 'text-muted'
+              isMine ? 'text-canvas/70' : 'text-ink-muted'
             }`}
           >
             {timeText}
