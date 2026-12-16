@@ -9,6 +9,7 @@ import FormError from '../components/FormError'
 import MessageBubble from '../components/MessageBubble'
 import MessageComposer from '../components/MessageComposer'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import {
   loadOlderMessages,
   openOrCreateChatById,
@@ -20,10 +21,10 @@ import { db } from '../lib/firebase'
 import { getCaseById } from '../lib/requests'
 
 const STATUS_BADGES = {
-  open: { label: 'مفتوحة', className: 'bg-success-soft text-success' },
-  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
-  closed: { label: 'مغلقة', className: 'bg-skeleton text-ink-muted' },
+  open: { labelKey: 'status.open', className: 'border border-hairline dark:border-hairline-strong text-ink-text' },
+  matched: { labelKey: 'status.matched', className: 'bg-skeleton text-ink-text' },
+  in_treatment: { labelKey: 'status.in_treatment', className: 'bg-skeleton text-ink-text font-bold' },
+  closed: { labelKey: 'status.closed', className: 'text-ink-muted' },
 }
 
 function getDayKey(ts) {
@@ -33,10 +34,10 @@ function getDayKey(ts) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 }
 
-function formatDayLabel(ts) {
-  if (!ts) return 'اليوم'
+function formatDayLabel(ts, t) {
+  if (!ts) return t('chatRoom.today')
   const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts)
-  if (Number.isNaN(date.getTime())) return 'اليوم'
+  if (Number.isNaN(date.getTime())) return t('chatRoom.today')
 
   const now = new Date()
   const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`
@@ -45,14 +46,15 @@ function formatDayLabel(ts) {
   const yesterdayKey = `${yesterday.getFullYear()}-${yesterday.getMonth()}-${yesterday.getDate()}`
   const targetKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 
-  if (targetKey === todayKey) return 'اليوم'
-  if (targetKey === yesterdayKey) return 'أمس'
+  if (targetKey === todayKey) return t('chatRoom.today')
+  if (targetKey === yesterdayKey) return t('chatRoom.yesterday')
   return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`
 }
 
 export default function ChatRoom() {
   const { chatId } = useParams()
   const { user, profile } = useAuth()
+  const { t } = useLang()
 
   const [chat, setChat] = useState(null)
   const [caseItem, setCaseItem] = useState(null)
@@ -265,7 +267,7 @@ export default function ChatRoom() {
     chat &&
     Array.isArray(chat.participants) &&
     chat.participants.find((pid) => pid !== user?.uid)
-  const otherName = (otherId && chat?.participantNames?.[otherId]) || 'المحادثة'
+  const otherName = (otherId && chat?.participantNames?.[otherId]) || t('chats.defaultOther')
   const statusInfo = STATUS_BADGES[caseItem?.status] || STATUS_BADGES.matched
 
   if (unavailable) {
@@ -273,13 +275,13 @@ export default function ChatRoom() {
       <AppShell>
         <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-6 text-start">
           <p className="text-base font-semibold text-ink-text">
-            المحادثة دي مش متاحة.
+            {t('chatRoom.unavailable')}
           </p>
           <Link
             to="/chats"
             className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
-            رجوع للمحادثات
+            {t('common.back')}
           </Link>
         </div>
       </AppShell>
@@ -301,7 +303,7 @@ export default function ChatRoom() {
                 aria-hidden="true"
                 className="rtl:rotate-180"
               />
-              <span>رجوع</span>
+              <span>{t('common.back')}</span>
             </Link>
           </div>
 
@@ -335,7 +337,7 @@ export default function ChatRoom() {
                     <span
                       className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                     >
-                      {statusInfo.label}
+                      {t(statusInfo.labelKey)}
                     </span>
                   </Link>
                 )}
@@ -357,7 +359,7 @@ export default function ChatRoom() {
                   loading={loadingOlder}
                   onClick={handleLoadOlder}
                 >
-                  الرسائل الأقدم
+                  {t('chatRoom.olderMessages')}
                 </Button>
               </div>
             )}
@@ -371,7 +373,7 @@ export default function ChatRoom() {
             ) : allMessages.length === 0 ? (
               <div className="my-auto text-center">
                 <p className="text-sm leading-[1.7] text-ink-muted">
-                  لسه مفيش رسائل. ابعت أول رسالة.
+                  {t('chatRoom.emptyMessages')}
                 </p>
               </div>
             ) : (
@@ -386,7 +388,7 @@ export default function ChatRoom() {
                     {showDay && (
                       <div className="my-2 flex justify-center">
                         <span className="rounded-pill bg-skeleton px-3 py-1 text-xs leading-[1.6] font-medium text-ink-muted">
-                          {formatDayLabel(msg.createdAt)}
+                          {formatDayLabel(msg.createdAt, t)}
                         </span>
                       </div>
                     )}
@@ -408,7 +410,7 @@ export default function ChatRoom() {
                 className="pointer-events-auto inline-flex h-9 items-center gap-1 rounded-pill border border-hairline bg-ink px-3 text-xs font-semibold text-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>رسائل جديدة</span>
+                <span>{t('chatRoom.newMessages')}</span>
               </button>
             </div>
           )}

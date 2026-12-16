@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, X } from 'lucide-react'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 import { compressPhoto } from '../lib/image'
 
@@ -20,6 +21,7 @@ export default function PhotoPicker({
   onCompressingChange,
   disabled = false,
 }) {
+  const { t } = useLang()
   const inputRef = useRef(null)
   const [pendingIds, setPendingIds] = useState([])
   const [error, setError] = useState('')
@@ -80,7 +82,7 @@ export default function PhotoPicker({
   return (
     <div className="flex flex-col gap-2 text-start">
       <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-        صور الحالة (اختياري)
+        {t('photos.label')}
       </span>
 
       <input
@@ -101,14 +103,14 @@ export default function PhotoPicker({
           >
             <img
               src={photo.data}
-              alt={`صورة ${idx + 1}`}
+              alt={t('photos.alt', { index: idx + 1 })}
               className="h-full w-full object-cover"
             />
             <button
               type="button"
               disabled={disabled}
               onClick={() => handleRemove(idx)}
-              aria-label="شيل الصورة"
+              aria-label={t('photos.remove')}
               className="absolute top-1 start-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink/80 text-canvas hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
             >
               <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -122,7 +124,7 @@ export default function PhotoPicker({
             className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-hairline bg-skeleton px-1 text-center"
           >
             <span className="text-xs leading-[1.4] font-medium text-ink-muted">
-              بيتصغّر...
+              {t('photos.compressing')}
             </span>
           </div>
         ))}
@@ -135,7 +137,7 @@ export default function PhotoPicker({
             className="flex h-24 min-w-[96px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-canvas px-4 text-ink-muted transition-colors duration-150 ease-out hover:bg-skeleton focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
-            <span className="text-xs font-semibold">أضف صورة</span>
+            <span className="text-xs font-semibold">{t('photos.add')}</span>
           </button>
         )}
       </div>
@@ -147,7 +149,7 @@ export default function PhotoPicker({
       )}
 
       <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-        صورتين كتير. الصور بتتصغّر تلقائيًا قبل النشر.
+        {t('photos.helper')}
       </p>
     </div>
   )

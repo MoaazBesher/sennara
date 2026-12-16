@@ -9,6 +9,7 @@ import PhotoPicker from '../components/PhotoPicker'
 import SelectField from '../components/SelectField'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { ANALYSIS_ENABLED } from '../lib/ai'
 import { saveCaseAnalysis } from '../lib/analysis'
 import {
@@ -24,6 +25,7 @@ import { mapsUrl, roundPoint } from '../lib/geo'
 export default function NewCase() {
   const navigate = useNavigate()
   const { user, profile } = useAuth()
+  const { t } = useLang()
   const descId = useId()
   const descMessageId = `${descId}-message`
 
@@ -104,19 +106,19 @@ export default function NewCase() {
     const trimmedArea = area.trim()
 
     if (!caseType) {
-      errors.caseType = 'اختر نوع الحالة'
+      errors.caseType = t('newCase.errorCaseType')
     }
     if (trimmedTitle.length < 8 || trimmedTitle.length > 80) {
-      errors.title = 'العنوان لازم يكون من 8 إلى 80 حرف'
+      errors.title = t('newCase.errorTitle')
     }
     if (trimmedDesc.length < 20 || trimmedDesc.length > 1200) {
-      errors.description = 'الوصف لازم يكون من 20 إلى 1200 حرف'
+      errors.description = t('newCase.errorDescription')
     }
     if (!city) {
-      errors.city = 'اختر المدينة'
+      errors.city = t('newCase.errorCity')
     }
     if (trimmedArea.length < 2 || trimmedArea.length > 40) {
-      errors.area = 'المنطقة لازم تكون من 2 إلى 40 حرف'
+      errors.area = t('newCase.errorArea')
     }
 
     return errors
@@ -137,7 +139,7 @@ export default function NewCase() {
       0
     )
     if (totalPhotoChars > 400000) {
-      setSubmitError('الصور كبيرة على الحالة. شيل صورة وجرّب تاني.')
+      setSubmitError(t('newCase.errorPhotoBudget'))
       return
     }
 
@@ -204,13 +206,13 @@ export default function NewCase() {
     <AppShell>
       <div className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
         <h1 className="text-2xl leading-[1.4] font-bold text-ink-text text-start">
-          حالة جديدة
+          {t('newCase.title')}
         </h1>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-2 text-start">
             <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-              نوع الحالة
+              {t('newCase.caseType')}
             </span>
             <div className="flex flex-wrap gap-2">
               {CASE_TYPES.map((item) => {
@@ -228,7 +230,7 @@ export default function NewCase() {
                         : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                     }`}
                   >
-                    {item.label}
+                    {t(`caseType.${item.value}`)}
                   </button>
                 )
               })}
@@ -242,10 +244,10 @@ export default function NewCase() {
 
           <div className="flex flex-col gap-1">
             <TextField
-              label="عنوان الحالة"
+              label={t('newCase.caseTitle')}
               type="text"
               maxLength={80}
-              placeholder="مثال: حالة تقويم لطفل 12 سنة"
+              placeholder={t('newCase.titlePlaceholder')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               error={fieldErrors.title}
@@ -261,13 +263,13 @@ export default function NewCase() {
               htmlFor={descId}
               className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
             >
-              وصف الحالة
+              {t('newCase.description')}
             </label>
             <textarea
               id={descId}
               maxLength={1200}
               disabled={submitting}
-              placeholder="اشرح الأعراض، العمر، والمواعيد المناسبة للكشف"
+              placeholder={t('newCase.descriptionPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={Boolean(fieldErrors.description) || undefined}
@@ -326,26 +328,26 @@ export default function NewCase() {
           )}
 
           <SelectField
-            label="المدينة"
+            label={t('newCase.city')}
             value={city}
             onChange={(e) => setCity(e.target.value)}
             error={fieldErrors.city}
             disabled={submitting}
           >
-            <option value="">اختر المدينة</option>
+            <option value="">{t('newCase.chooseCity')}</option>
             {CITIES.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {t(`city.${item.value}`)}
               </option>
             ))}
           </SelectField>
 
           <TextField
-            label="المنطقة أو الحي"
+            label={t('newCase.area')}
             type="text"
             maxLength={40}
-            placeholder="مثال: المشاية"
-            helper="اكتب أقرب حاجة للعنوان، زي اسم الحي أو الشارع."
+            placeholder={t('newCase.areaPlaceholder')}
+            helper={t('newCase.areaHelper')}
             value={area}
             onChange={(e) => setArea(e.target.value)}
             error={fieldErrors.area}
@@ -360,11 +362,11 @@ export default function NewCase() {
               disabled={submitting}
               onClick={handleLocate}
             >
-              استخدم موقعي
+              {t('newCase.useLocation')}
             </Button>
             {geo && (
               <div className="flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-ink-muted">
-                <span>تم تحديد موقعك</span>
+                <span>{t('newCase.locationSaved')}</span>
                 {geoMapHref && (
                   <a
                     href={geoMapHref}
@@ -372,7 +374,7 @@ export default function NewCase() {
                     rel="noopener noreferrer"
                     className="font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                   >
-                    شوف على الخريطة
+                    {t('newCase.viewOnMap')}
                   </a>
                 )}
               </div>
@@ -382,13 +384,13 @@ export default function NewCase() {
           <div className="flex flex-col gap-1 rounded-2xl border border-hairline bg-canvas p-4 text-start">
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-semibold text-ink-text">
-                إظهار اسمي للطلاب
+                {t('newCase.revealToggle')}
               </span>
               <button
                 type="button"
                 role="switch"
                 aria-checked={revealContact}
-                aria-label="إظهار اسمي للطلاب"
+                aria-label={t('newCase.revealToggle')}
                 disabled={submitting}
                 onClick={() => setRevealContact((prev) => !prev)}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:opacity-50 ${
@@ -398,17 +400,17 @@ export default function NewCase() {
                 <span
                   aria-hidden="true"
                   className={`inline-block h-5 w-5 rounded-full bg-canvas transition-transform duration-150 ease-out motion-reduce:transition-none ${
-                    revealContact ? '-translate-x-5' : '-translate-x-0.5'
+                    revealContact ? 'ltr:translate-x-5 rtl:-translate-x-5' : 'ltr:translate-x-0.5 rtl:-translate-x-0.5'
                   }`}
                 />
               </button>
             </div>
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              اسمك ورقمك مش بيظهروا غير لو سمحت بيهم.
+              {t('newCase.revealNoteOff')}
             </p>
             {revealContact && (
               <p className="text-xs leading-[1.6] font-medium text-ink-text">
-                هيظهر اسمك ورقمك للطالب اللي طلبه واتقبل.
+                {t('newCase.revealNoteOn')}
               </p>
             )}
           </div>
@@ -421,7 +423,7 @@ export default function NewCase() {
             disabled={compressingPhotos}
             className="w-full md:w-auto"
           >
-            انشر الحالة
+            {t('newCase.submit')}
           </Button>
         </form>
       </div>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useLang } from '../i18n'
 import { compressAvatar } from '../lib/avatar'
 import { toArabicError } from '../lib/errors'
 import Avatar from './Avatar'
@@ -11,6 +12,7 @@ export default function AvatarPicker({
   onCompressingChange,
   disabled = false,
 }) {
+  const { t } = useLang()
   const inputRef = useRef(null)
   const [compressing, setCompressing] = useState(false)
   const [error, setError] = useState('')
@@ -64,7 +66,7 @@ export default function AvatarPicker({
             disabled={disabled || compressing}
             onClick={() => inputRef.current?.click()}
           >
-            {compressing ? 'بيتصغّر...' : 'تغيير الصورة'}
+            {compressing ? t('avatar.compressing') : t('avatar.change')}
           </Button>
 
           {value && (
@@ -77,7 +79,7 @@ export default function AvatarPicker({
                 onChange(null)
               }}
             >
-              شيل الصورة
+              {t('avatar.remove')}
             </Button>
           )}
         </div>

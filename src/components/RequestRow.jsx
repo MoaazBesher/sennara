@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { Link } from 'react-router-dom'
+import { useLang } from '../i18n'
 import { db } from '../lib/firebase'
 import { timeAgo } from '../lib/format'
 import Avatar from './Avatar'
 import Button from './Button'
 
 const REQUEST_STATUS_BADGES = {
-  pending: { label: 'قيد المراجعة', className: 'bg-skeleton text-ink-muted' },
-  accepted: { label: 'مقبول', className: 'bg-success-soft text-success' },
-  rejected: { label: 'مرفوض', className: 'bg-danger-soft text-danger' },
-  withdrawn: { label: 'ملغي', className: 'bg-skeleton text-ink-muted' },
+  pending: { labelKey: 'requestStatus.pending', className: 'bg-skeleton text-ink-muted' },
+  accepted: { labelKey: 'requestStatus.accepted', className: 'border border-hairline dark:border-hairline-strong text-ink-text' },
+  rejected: { labelKey: 'requestStatus.rejected', className: 'text-ink-muted' },
+  withdrawn: { labelKey: 'requestStatus.withdrawn', className: 'text-ink-muted' },
 }
 
 export default function RequestRow({
@@ -20,6 +21,7 @@ export default function RequestRow({
   onAccept,
   onReject,
 }) {
+  const { lang, t } = useLang()
   const [studentAvatar, setStudentAvatar] = useState(null)
   const statusInfo =
     REQUEST_STATUS_BADGES[request.status] || REQUEST_STATUS_BADGES.pending
@@ -58,8 +60,8 @@ export default function RequestRow({
               {request.studentName}
             </Link>
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              {request.studentFaculty} · سنة {request.studentYear} ·{' '}
-              {timeAgo(request.createdAt)}
+              {request.studentFaculty} · {t('common.year', { year: request.studentYear })} ·{' '}
+              {timeAgo(request.createdAt, lang)}
             </p>
           </div>
         </div>
@@ -67,7 +69,7 @@ export default function RequestRow({
         <span
           className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
         >
-          {statusInfo.label}
+          {t(statusInfo.labelKey)}
         </span>
       </div>
 
@@ -81,7 +83,7 @@ export default function RequestRow({
         <div className="flex flex-wrap items-center gap-2 pt-2">
           {canAccept && (
             <Button variant="primary" onClick={() => onAccept(request)}>
-              قبول
+              {t('requestRow.accept')}
             </Button>
           )}
           <Button
@@ -89,7 +91,7 @@ export default function RequestRow({
             className="text-danger"
             onClick={() => onReject(request)}
           >
-            رفض
+            {t('requestRow.reject')}
           </Button>
         </div>
       )}

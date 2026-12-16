@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
-import { CASE_TYPES } from '../lib/constants'
+import { useLang } from '../i18n'
 import { formatDistance } from '../lib/geo'
 import Avatar from './Avatar'
 import Button from './Button'
 import StarRating from './StarRating'
 
-const CASE_TYPE_LABELS = new Map(CASE_TYPES.map((t) => [t.value, t.label]))
 const MAX_CHIPS = 3
 
 function ChipGroup({ items }) {
@@ -18,13 +17,13 @@ function ChipGroup({ items }) {
       {visible.map((label) => (
         <span
           key={label}
-          className="rounded-pill border border-hairline px-2 py-0.5 text-xs text-ink-text"
+          className="rounded-pill border border-hairline dark:border-hairline-strong px-2 py-0.5 text-xs text-ink-text"
         >
           {label}
         </span>
       ))}
       {extra > 0 && (
-        <span className="rounded-pill border border-hairline px-2 py-0.5 text-xs text-ink-text">
+        <span className="rounded-pill border border-hairline dark:border-hairline-strong px-2 py-0.5 text-xs text-ink-text">
           +{extra}
         </span>
       )}
@@ -38,8 +37,9 @@ export default function OfferCard({
   compact = false,
   onRequest,
 }) {
+  const { lang, t } = useLang()
   const student = offer?.student || {}
-  const name = student.name || 'طالب'
+  const name = student.name || t('offerCard.defaultStudent')
   const avatar = student.avatar || null
   const faculty = offer?.faculty || student.faculty || ''
   const year = offer?.year ?? student.year ?? ''
@@ -48,9 +48,9 @@ export default function OfferCard({
 
   const areaLabels = Array.isArray(offer?.serviceAreas) ? offer.serviceAreas : []
   const typeLabels = Array.isArray(offer?.caseTypes)
-    ? offer.caseTypes.map((v) => CASE_TYPE_LABELS.get(v) || v)
+    ? offer.caseTypes.map((v) => t(`caseType.${v}`))
     : []
-  const distanceLabel = formatDistance(distanceKm)
+  const distanceLabel = formatDistance(distanceKm, lang)
 
   return (
     <article
@@ -69,7 +69,7 @@ export default function OfferCard({
               {name}
             </Link>
             <p className="truncate text-xs leading-[1.6] font-medium text-ink-muted">
-              {faculty} · سنة {year}
+              {faculty} · {t('common.year', { year })}
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function OfferCard({
             <StarRating value={ratingAvg} count={ratingCount} readOnly />
           ) : (
             <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-              جديد
+              {t('common.new')}
             </span>
           )}
         </div>
@@ -113,7 +113,7 @@ export default function OfferCard({
             onClick={() => onRequest(offer)}
             className="h-9 min-h-9 px-3 text-xs"
           >
-            اطلب من الطالب ده
+            {t('offerCard.requestBtn')}
           </Button>
         )}
       </div>

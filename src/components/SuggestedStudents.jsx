@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLang } from '../i18n'
 import {
-  AI_LABELS,
   aiEnabled,
   aiFallbackMessage,
   aiStatus,
@@ -26,6 +26,7 @@ const AI_CANDIDATE_LIMIT = 8
 const SLOW_DELAY_MS = 4000
 
 export default function SuggestedStudents({ caseItem }) {
+  const { lang, t } = useLang()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [aiLoading, setAiLoading] = useState(false)
@@ -142,11 +143,11 @@ export default function SuggestedStudents({ caseItem }) {
   const showAiButton = aiEnabled() && !isTaskUnsupported('rank')
   const aiButtonDisabled = loading || rows.length === 0 || aiLoading || !aiAvail.available
 
-  const nearestDist = formatDistance(nearest?.match?.distanceKm)
+  const nearestDist = formatDistance(nearest?.match?.distanceKm, lang)
   const nearestLine = nearest
     ? nearestDist
-      ? `مفيش حد في منطقتك دلوقتي، أقرب حد ${nearest.student.name} على بعد ${nearestDist}`
-      : `مفيش حد في منطقتك دلوقتي، أقرب حد ${nearest.student.name}`
+      ? t('suggested.nearestWithDist', { name: nearest.student.name, dist: nearestDist })
+      : t('suggested.nearest', { name: nearest.student.name })
     : ''
 
   return (
@@ -154,7 +155,7 @@ export default function SuggestedStudents({ caseItem }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
-            طلبة مناسبين
+            {t('suggested.title')}
           </h2>
           {aiResult && <AiBadge />}
           {aiResult && (
@@ -163,17 +164,17 @@ export default function SuggestedStudents({ caseItem }) {
               onClick={handleRevertAi}
               className="h-9 min-h-9 px-2 text-sm text-ink-text"
             >
-              {AI_LABELS.revert}
+              {t('ai.revert')}
             </Button>
           )}
         </div>
 
         {showAiButton && (
           <AiButton
-            label={AI_LABELS.panelButton}
+            label={t('ai.panelButton')}
             running={aiLoading}
             disabled={aiButtonDisabled}
-            title={rows.length === 0 ? 'مفيش طلبة في المنطقة دي لسه' : undefined}
+            title={rows.length === 0 ? t('suggested.emptyTitle') : undefined}
             onClick={handleAiSuggest}
           />
         )}
@@ -188,16 +189,16 @@ export default function SuggestedStudents({ caseItem }) {
           className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {aiSlow
-            ? `${AI_LABELS.panelStatus} ${AI_LABELS.slowClause}`
-            : AI_LABELS.panelStatus}
+            ? `${t('ai.panelStatus')} ${t('ai.slowClause')}`
+            : t('ai.panelStatus')}
         </p>
       ) : !loading && rows.length === 0 ? (
         <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-          مفيش اقتراحات دلوقتي
+          {t('feed.noSuggestions')}
         </p>
       ) : aiResult ? (
         <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-          مرتّبة بالذكاء الاصطناعي
+          {t('feed.aiOrdered')}
         </p>
       ) : !loading && !nearby && nearest ? (
         <p className="text-xs leading-[1.6] font-medium text-ink-muted">
@@ -205,7 +206,7 @@ export default function SuggestedStudents({ caseItem }) {
         </p>
       ) : (
         <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-          الأقرب لك
+          {t('feed.nearestToYou')}
         </p>
       )}
 
@@ -240,10 +241,10 @@ export default function SuggestedStudents({ caseItem }) {
             <Users size={24} strokeWidth={1.75} aria-hidden="true" />
           </div>
           <p className="text-base font-semibold text-ink-text">
-            مفيش طلبة في المنطقة دي لسه
+            {t('suggested.emptyTitle')}
           </p>
           <p className="text-sm leading-[1.7] text-ink-muted">
-            أول ما حد يسجل هيظهر هنا.
+            {t('suggested.emptySubtitle')}
           </p>
         </div>
       ) : (
@@ -256,7 +257,7 @@ export default function SuggestedStudents({ caseItem }) {
             {displayedRows.map(({ student, match }) => {
               const studentId = String(student.uid || student.id)
               const aiReason = aiResult?.reasons?.[studentId]
-              const fallbackReasons = matchReasons(caseItem, student, match).join(' · ')
+              const fallbackReasons = matchReasons(caseItem, student, match, lang).join(' · ')
 
               return (
                 <Link
@@ -270,7 +271,7 @@ export default function SuggestedStudents({ caseItem }) {
                       {student.name}
                     </span>
                     <span className="truncate text-xs leading-[1.6] font-medium text-ink-muted">
-                      {student.faculty} · سنة {student.year}
+                      {student.faculty} · {t('common.year', { year: student.year })}
                     </span>
                     <div className="flex items-center gap-2">
                       <StarRating
@@ -301,7 +302,7 @@ export default function SuggestedStudents({ caseItem }) {
           </div>
           {aiResult && (
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              {AI_LABELS.honesty}
+              {t('ai.honesty')}
             </p>
           )}
         </div>

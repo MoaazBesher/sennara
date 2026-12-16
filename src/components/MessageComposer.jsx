@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { SendHorizontal } from 'lucide-react'
+import { useLang } from '../i18n'
 import Spinner from './Spinner'
 
 export default function MessageComposer({ onSend, sending = false, disabled = false }) {
+  const { t } = useLang()
   const [text, setText] = useState('')
   const textareaRef = useRef(null)
 
@@ -49,8 +51,8 @@ export default function MessageComposer({ onSend, sending = false, disabled = fa
           rows={1}
           maxLength={2000}
           disabled={sending || disabled}
-          placeholder="اكتب رسالتك هنا"
-          aria-label="اكتب رسالتك هنا"
+          placeholder={t('chatRoom.inputPlaceholder')}
+          aria-label={t('chatRoom.inputPlaceholder')}
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -63,7 +65,7 @@ export default function MessageComposer({ onSend, sending = false, disabled = fa
         <button
           type="submit"
           disabled={!canSend}
-          aria-label="ابعت"
+          aria-label={t('chatRoom.send')}
           className="flex h-11 w-11 min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-ink text-canvas transition-[background-color,opacity] duration-150 ease-out hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
         >
           {sending ? (

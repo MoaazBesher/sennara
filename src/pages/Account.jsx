@@ -9,25 +9,21 @@ import SelectField from '../components/SelectField'
 import ServiceAreasEditor from '../components/ServiceAreasEditor'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
 import { db } from '../lib/firebase'
 import { roundPoint } from '../lib/geo'
+import { getTheme, setTheme, subscribeTheme } from '../lib/theme'
 
 const PHONE_REGEX = /^\+[1-9][0-9]{7,14}$/
 
-const STUDY_YEARS = [
-  { value: '1', label: 'السنة 1' },
-  { value: '2', label: 'السنة 2' },
-  { value: '3', label: 'السنة 3' },
-  { value: '4', label: 'السنة 4' },
-  { value: '5', label: 'السنة 5' },
-  { value: '6', label: 'الامتياز (6)' },
-]
+const STUDY_YEARS = ['1', '2', '3', '4', '5', '6']
 
 export default function Account() {
   const navigate = useNavigate()
   const { user, profile, studentProfile, role, signOut, saveProfile, refreshProfile } = useAuth()
+  const { lang, setLang, t } = useLang()
   const bioId = useId()
   const bioMessageId = `${bioId}-message`
 
@@ -69,6 +65,13 @@ export default function Account() {
   const [locating, setLocating] = useState(false)
   const [geoSaved, setGeoSaved] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [themeChoice, setThemeChoice] = useState(() => getTheme())
+
+  useEffect(() => {
+    return subscribeTheme((nextTheme) => {
+      setThemeChoice(nextTheme)
+    })
+  }, [])
 
   useEffect(() => {
     setName(initialName)
@@ -111,23 +114,23 @@ export default function Account() {
     const trimmedArea = area.trim()
 
     if (trimmedName.length < 2 || trimmedName.length > 60) {
-      errors.name = 'الاسم لازم يكون من 2 إلى 60 حرف'
+      errors.name = t('register.errorName')
     }
 
     if (!PHONE_REGEX.test(trimmedPhone)) {
-      errors.phone = 'اكتب رقم الموبايل بالصيغة الدولية مثل +201012345678'
+      errors.phone = t('register.errorPhone')
     }
 
     if (!city) {
-      errors.city = 'اختر المدينة'
+      errors.city = t('register.errorCity')
     }
 
     if (trimmedBio.length > 160) {
-      errors.bio = 'النبذة لازم تكون 160 حرف بالكتير'
+      errors.bio = t('account.errorBio')
     }
 
     if (role === 'patient' && trimmedArea.length > 40) {
-      errors.area = 'المنطقة لازم تكون 40 حرف بالكتير'
+      errors.area = t('account.errorArea')
     }
 
     if (role === 'student') {
@@ -135,16 +138,16 @@ export default function Account() {
       const trimmedFaculty = faculty.trim()
 
       if (!trimmedUni || trimmedUni.length > 80) {
-        errors.university = 'اكتب اسم الجامعة'
+        errors.university = t('register.errorUniversity')
       }
       if (!trimmedFaculty || trimmedFaculty.length > 80) {
-        errors.faculty = 'اكتب اسم الكلية'
+        errors.faculty = t('register.errorFaculty')
       }
       if (!year || Number(year) < 1 || Number(year) > 6) {
-        errors.year = 'اختر السنة الدراسية'
+        errors.year = t('register.errorYear')
       }
       if (areas.length < 1 || areas.length > 10) {
-        errors.serviceAreas = 'اختر من 1 إلى 10 مناطق خدمة'
+        errors.serviceAreas = t('register.errorAreas')
       }
     }
 
@@ -237,10 +240,10 @@ export default function Account() {
       <div className="flex flex-col gap-6 text-start">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-            حسابي
+            {t('account.title')}
           </h1>
-          <span className="inline-flex h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
-            {role === 'student' ? 'طالب' : 'مريض'}
+          <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
+            {role === 'student' ? t('common.roleStudent') : t('common.rolePatient')}
           </span>
         </div>
 
@@ -258,7 +261,7 @@ export default function Account() {
             />
 
             <TextField
-              label="الاسم الكامل"
+              label={t('register.fullName')}
               type="text"
               value={name}
               onChange={(e) => {
@@ -270,7 +273,7 @@ export default function Account() {
             />
 
             <TextField
-              label="رقم الموبايل"
+              label={t('register.phone')}
               type="tel"
               dir="ltr"
               value={phone}
@@ -283,7 +286,7 @@ export default function Account() {
             />
 
             <SelectField
-              label="المدينة"
+              label={t('register.city')}
               value={city}
               onChange={(e) => {
                 setCity(e.target.value)
@@ -292,21 +295,21 @@ export default function Account() {
               error={fieldErrors.city}
               disabled={saving}
             >
-              <option value="">اختر المدينة</option>
+              <option value="">{t('register.chooseCity')}</option>
               {CITIES.map((item) => (
                 <option key={item.value} value={item.value}>
-                  {item.label}
+                  {t(`city.${item.value}`)}
                 </option>
               ))}
             </SelectField>
 
             {role === 'patient' && (
               <TextField
-                label="المنطقة"
+                label={t('newCase.area')}
                 type="text"
                 maxLength={40}
-                placeholder="مثال: المشاية"
-                helper="بتتكتب تلقائيًا في الحالة الجديدة."
+                placeholder={t('newCase.areaPlaceholder')}
+                helper={t('newCase.areaHelper')}
                 value={area}
                 onChange={(e) => {
                   setArea(e.target.value)
@@ -325,11 +328,11 @@ export default function Account() {
                 disabled={saving}
                 onClick={handleLocate}
               >
-                استخدم موقعي
+                {t('newCase.useLocation')}
               </Button>
               {geoSaved && (
                 <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                  تم تحديد موقعك
+                  {t('newCase.locationSaved')}
                 </span>
               )}
             </div>
@@ -339,12 +342,12 @@ export default function Account() {
                 htmlFor={bioId}
                 className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
               >
-                نبذة عنك
+                {t('account.bio')}
               </label>
               <textarea
                 id={bioId}
                 disabled={saving}
-                placeholder="معلومة مختصرة حابب تضيفها"
+                placeholder={t('account.bioPlaceholder')}
                 value={bio}
                 onChange={(e) => {
                   setBio(e.target.value)
@@ -377,7 +380,7 @@ export default function Account() {
             {role === 'student' && (
               <>
                 <TextField
-                  label="الجامعة"
+                  label={t('register.university')}
                   type="text"
                   value={university}
                   onChange={(e) => {
@@ -389,7 +392,7 @@ export default function Account() {
                 />
 
                 <TextField
-                  label="الكلية"
+                  label={t('register.faculty')}
                   type="text"
                   value={faculty}
                   onChange={(e) => {
@@ -401,7 +404,7 @@ export default function Account() {
                 />
 
                 <SelectField
-                  label="السنة الدراسية"
+                  label={t('register.studyYear')}
                   value={year}
                   onChange={(e) => {
                     setYear(e.target.value)
@@ -410,10 +413,10 @@ export default function Account() {
                   error={fieldErrors.year}
                   disabled={saving}
                 >
-                  <option value="">اختر السنة الدراسية</option>
-                  {STUDY_YEARS.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
+                  <option value="">{t('register.chooseStudyYear')}</option>
+                  {STUDY_YEARS.map((y) => (
+                    <option key={y} value={y}>
+                      {t(`common.studyYear.${y}`)}
                     </option>
                   ))}
                 </SelectField>
@@ -438,7 +441,7 @@ export default function Account() {
                 aria-live="polite"
                 className="text-sm font-semibold text-success"
               >
-                تم الحفظ
+                {t('common.saved')}
               </p>
             )}
 
@@ -449,10 +452,75 @@ export default function Account() {
                 disabled={!isDirty || compressingAvatar}
                 className="w-full md:w-auto"
               >
-                احفظ
+                {t('common.save')}
               </Button>
             </div>
           </form>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <h2 className="text-base font-bold text-ink-text">{t('account.appearance')}</h2>
+          <div
+            role="radiogroup"
+            aria-label={t('account.appearance')}
+            className="inline-flex w-full rounded-pill border border-hairline bg-skeleton p-1 sm:w-auto"
+          >
+            {[
+              { value: 'light', label: t('account.themeLight') },
+              { value: 'dark', label: t('account.themeDark') },
+              { value: 'system', label: t('account.themeSystem') },
+            ].map((opt) => {
+              const active = themeChoice === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setTheme(opt.value)}
+                  className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
+                    active
+                      ? 'bg-surface text-ink-text'
+                      : 'text-ink-muted hover:text-ink-text'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
+          <h2 className="text-base font-bold text-ink-text">{t('account.language')}</h2>
+          <div
+            role="radiogroup"
+            aria-label={t('account.language')}
+            className="inline-flex w-full rounded-pill border border-hairline bg-skeleton p-1 sm:w-auto"
+          >
+            {[
+              { value: 'ar', label: t('account.langAr') },
+              { value: 'en', label: t('account.langEn') },
+            ].map((opt) => {
+              const active = lang === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setLang(opt.value)}
+                  className={`flex-1 cursor-pointer rounded-pill px-4 h-9 text-sm font-semibold transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:flex-none ${
+                    active
+                      ? 'bg-surface text-ink-text'
+                      : 'text-ink-muted hover:text-ink-text'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
         </section>
 
         <div>
@@ -461,7 +529,7 @@ export default function Account() {
             loading={signingOut}
             onClick={handleSignOut}
           >
-            تسجيل الخروج
+            {t('account.signOut')}
           </Button>
         </div>
       </div>

@@ -7,24 +7,19 @@ import SelectField from '../components/SelectField'
 import ServiceAreasEditor from '../components/ServiceAreasEditor'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
 
 const PHONE_REGEX = /^\+[1-9][0-9]{7,14}$/
 
-const STUDY_YEARS = [
-  { value: '1', label: 'السنة 1' },
-  { value: '2', label: 'السنة 2' },
-  { value: '3', label: 'السنة 3' },
-  { value: '4', label: 'السنة 4' },
-  { value: '5', label: 'السنة 5' },
-  { value: '6', label: 'الامتياز (6)' },
-]
+const STUDY_YEARS = ['1', '2', '3', '4', '5', '6']
 
 export default function Register() {
   const location = useLocation()
   const navigate = useNavigate()
   const { signUp } = useAuth()
+  const { t } = useLang()
 
   const initialRole =
     location.state?.role === 'student' || location.state?.role === 'patient'
@@ -36,7 +31,7 @@ export default function Register() {
   const [phone, setPhone] = useState('')
   const [city, setCity] = useState('')
   const [university, setUniversity] = useState('')
-  const [faculty, setFaculty] = useState('طب الأسنان')
+  const [faculty, setFaculty] = useState(() => t('register.defaultFaculty'))
   const [year, setYear] = useState('')
   const [serviceAreas, setServiceAreas] = useState([])
   const [email, setEmail] = useState('')
@@ -54,15 +49,15 @@ export default function Register() {
     const trimmedEmail = email.trim()
 
     if (trimmedName.length < 2 || trimmedName.length > 60) {
-      errors.name = 'الاسم لازم يكون من 2 إلى 60 حرف'
+      errors.name = t('register.errorName')
     }
 
     if (!PHONE_REGEX.test(trimmedPhone)) {
-      errors.phone = 'اكتب رقم الموبايل بالصيغة الدولية مثل +201012345678'
+      errors.phone = t('register.errorPhone')
     }
 
     if (!city) {
-      errors.city = 'اختر المدينة'
+      errors.city = t('register.errorCity')
     }
 
     if (role === 'student') {
@@ -70,29 +65,29 @@ export default function Register() {
       const trimmedFaculty = faculty.trim()
 
       if (!trimmedUni || trimmedUni.length > 80) {
-        errors.university = 'اكتب اسم الجامعة'
+        errors.university = t('register.errorUniversity')
       }
       if (!trimmedFaculty || trimmedFaculty.length > 80) {
-        errors.faculty = 'اكتب اسم الكلية'
+        errors.faculty = t('register.errorFaculty')
       }
       if (!year || Number(year) < 1 || Number(year) > 6) {
-        errors.year = 'اختر السنة الدراسية'
+        errors.year = t('register.errorYear')
       }
       if (resolvedAreas.length < 1 || resolvedAreas.length > 10) {
-        errors.serviceAreas = 'اختر من 1 إلى 10 مناطق خدمة'
+        errors.serviceAreas = t('register.errorAreas')
       }
     }
 
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      errors.email = 'اكتب بريد إلكتروني صحيح'
+      errors.email = t('register.errorEmail')
     }
 
     if (password.length < 6) {
-      errors.password = 'كلمة المرور لازم 6 حروف على الأقل'
+      errors.password = t('register.errorPassword')
     }
 
     if (confirmPassword !== password) {
-      errors.confirmPassword = 'كلمتا المرور مش متطابقتين'
+      errors.confirmPassword = t('register.errorConfirmPassword')
     }
 
     return errors
@@ -149,17 +144,17 @@ export default function Register() {
       <main className="mx-auto w-full max-w-[560px] px-4 py-6 md:px-6 md:py-8">
         <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
           <h1 className="text-2xl leading-[1.4] font-bold text-ink text-start">
-            إنشاء حساب جديد
+            {t('register.title')}
           </h1>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
               <legend className="text-sm leading-[1.7] font-semibold text-ink text-start">
-                نوع الحساب
+                {t('register.accountType')}
               </legend>
               <div
                 role="radiogroup"
-                aria-label="نوع الحساب"
+                aria-label={t('register.accountType')}
                 className="grid grid-cols-2 gap-2"
               >
                 <button
@@ -174,7 +169,7 @@ export default function Register() {
                       : 'border-line bg-surface text-ink hover:bg-sunken'
                   }`}
                 >
-                  مريض
+                  {t('common.rolePatient')}
                 </button>
                 <button
                   type="button"
@@ -188,16 +183,16 @@ export default function Register() {
                       : 'border-line bg-surface text-ink hover:bg-sunken'
                   }`}
                 >
-                  طالب
+                  {t('common.roleStudent')}
                 </button>
               </div>
             </fieldset>
 
             <TextField
-              label="الاسم الكامل"
+              label={t('register.fullName')}
               type="text"
               autoComplete="name"
-              placeholder="مثال: منى عبد الرحمن"
+              placeholder={t('register.namePlaceholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               error={fieldErrors.name}
@@ -205,12 +200,12 @@ export default function Register() {
             />
 
             <TextField
-              label="رقم الموبايل"
+              label={t('register.phone')}
               type="tel"
               dir="ltr"
               autoComplete="tel"
               placeholder="+201012345678"
-              helper="اكتب الرقم بالصيغة الدولية يبدأ بـ +"
+              helper={t('register.phoneHelper')}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               error={fieldErrors.phone}
@@ -218,16 +213,16 @@ export default function Register() {
             />
 
             <SelectField
-              label="المدينة"
+              label={t('register.city')}
               value={city}
               onChange={(e) => setCity(e.target.value)}
               error={fieldErrors.city}
               disabled={submitting}
             >
-              <option value="">اختر المدينة</option>
+              <option value="">{t('register.chooseCity')}</option>
               {CITIES.map((item) => (
                 <option key={item.value} value={item.value}>
-                  {item.label}
+                  {t(`city.${item.value}`)}
                 </option>
               ))}
             </SelectField>
@@ -235,9 +230,9 @@ export default function Register() {
             {role === 'student' && (
               <>
                 <TextField
-                  label="الجامعة"
+                  label={t('register.university')}
                   type="text"
-                  placeholder="مثال: جامعة المنصورة"
+                  placeholder={t('register.universityPlaceholder')}
                   value={university}
                   onChange={(e) => setUniversity(e.target.value)}
                   error={fieldErrors.university}
@@ -245,9 +240,9 @@ export default function Register() {
                 />
 
                 <TextField
-                  label="الكلية"
+                  label={t('register.faculty')}
                   type="text"
-                  placeholder="مثال: طب الأسنان"
+                  placeholder={t('register.facultyPlaceholder')}
                   value={faculty}
                   onChange={(e) => setFaculty(e.target.value)}
                   error={fieldErrors.faculty}
@@ -255,16 +250,16 @@ export default function Register() {
                 />
 
                 <SelectField
-                  label="السنة الدراسية"
+                  label={t('register.studyYear')}
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
                   error={fieldErrors.year}
                   disabled={submitting}
                 >
-                  <option value="">اختر السنة الدراسية</option>
-                  {STUDY_YEARS.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
+                  <option value="">{t('register.chooseStudyYear')}</option>
+                  {STUDY_YEARS.map((y) => (
+                    <option key={y} value={y}>
+                      {t(`common.studyYear.${y}`)}
                     </option>
                   ))}
                 </SelectField>
@@ -279,7 +274,7 @@ export default function Register() {
             )}
 
             <TextField
-              label="البريد الإلكتروني"
+              label={t('register.email')}
               type="email"
               dir="ltr"
               autoComplete="email"
@@ -291,7 +286,7 @@ export default function Register() {
             />
 
             <TextField
-              label="كلمة المرور"
+              label={t('register.password')}
               type="password"
               dir="ltr"
               autoComplete="new-password"
@@ -302,7 +297,7 @@ export default function Register() {
             />
 
             <TextField
-              label="تأكيد كلمة المرور"
+              label={t('register.confirmPassword')}
               type="password"
               dir="ltr"
               autoComplete="new-password"
@@ -315,17 +310,17 @@ export default function Register() {
             <FormError message={submitError} />
 
             <Button type="submit" loading={submitting} className="w-full">
-              إنشاء الحساب
+              {t('register.submit')}
             </Button>
           </form>
 
           <p className="mt-4 text-sm leading-[1.7] text-muted text-start">
-            عندك حساب بالفعل؟{' '}
+            {t('register.haveAccount')}{' '}
             <Link
               to="/login"
               className="font-semibold text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
-              تسجيل الدخول
+              {t('register.signIn')}
             </Link>
           </p>
         </div>

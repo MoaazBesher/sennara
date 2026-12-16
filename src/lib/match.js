@@ -1,3 +1,4 @@
+import { getLang } from '../i18n/index.js'
 import { normalizePlace } from './format.js'
 import {
   casePoint,
@@ -108,8 +109,9 @@ export function nearestRow(rows) {
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null
 }
 
-// Up to two short Arabic reasons, strongest first.
-export function matchReasons(caseItem, student, match) {
+// Up to two short reasons, strongest first.
+export function matchReasons(caseItem, student, match, lang = getLang()) {
+  const isEn = lang === 'en'
   const reasons = []
   const areas = (student?.serviceAreas || []).map(normalizePlace).filter(Boolean)
   const isExact =
@@ -119,27 +121,28 @@ export function matchReasons(caseItem, student, match) {
         areas.includes(normalizePlace(caseItem?.area))))
 
   if (isExact) {
-    reasons.push('بيخدم منطقتك')
+    reasons.push(isEn ? 'Serves your area' : 'بيخدم منطقتك')
   } else if (match?.distanceKm !== null && match?.distanceKm !== undefined) {
-    const label = formatDistance(match.distanceKm)
-    if (label) reasons.push(`على بعد ${label}`)
+    const label = formatDistance(match.distanceKm, lang)
+    if (label) reasons.push(isEn ? `${label} away` : `على بعد ${label}`)
   } else {
     const caseGov = governorateOf(caseItem?.city)
     const sameGov =
       Boolean(caseGov) &&
       (student?.serviceAreas || []).some((area) => governorateOf(area) === caseGov)
     if (sameGov) {
-      reasons.push('نفس المحافظة')
+      reasons.push(isEn ? 'Same governorate' : 'نفس المحافظة')
     }
   }
 
   if ((student?.requiredCaseTypes || []).includes(caseItem?.caseType)) {
-    reasons.push('مهتم بنوع الحالة دي')
+    reasons.push(isEn ? 'Needs this case type' : 'مهتم بنوع الحالة دي')
   }
 
   const count = Number(student?.ratingCount || 0)
   if (count > 0) {
-    reasons.push(`تقييمه ${Number(student.ratingAvg || 0).toFixed(1)}`)
+    const avg = Number(student.ratingAvg || 0).toFixed(1)
+    reasons.push(isEn ? `Rated ${avg}` : `تقييمه ${avg}`)
   }
   return reasons.slice(0, 2)
 }

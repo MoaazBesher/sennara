@@ -5,11 +5,13 @@ import FormError from '../components/FormError'
 import Logo from '../components/Logo'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 
 export default function Login() {
   const navigate = useNavigate()
   const { signIn } = useAuth()
+  const { t } = useLang()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -23,10 +25,10 @@ export default function Login() {
 
     const errors = {}
     if (!email.trim()) {
-      errors.email = 'اكتب البريد الإلكتروني'
+      errors.email = t('login.errorEmail')
     }
     if (!password) {
-      errors.password = 'اكتب كلمة المرور'
+      errors.password = t('login.errorPassword')
     }
 
     setFieldErrors(errors)
@@ -61,12 +63,12 @@ export default function Login() {
       <main className="mx-auto w-full max-w-[560px] px-4 py-6 md:px-6 md:py-8">
         <div className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:p-6">
           <h1 className="text-2xl leading-[1.4] font-bold text-ink text-start">
-            تسجيل الدخول
+            {t('login.title')}
           </h1>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4">
             <TextField
-              label="البريد الإلكتروني"
+              label={t('login.email')}
               type="email"
               dir="ltr"
               autoComplete="email"
@@ -78,7 +80,7 @@ export default function Login() {
             />
 
             <TextField
-              label="كلمة المرور"
+              label={t('login.password')}
               type="password"
               dir="ltr"
               autoComplete="current-password"
@@ -91,17 +93,17 @@ export default function Login() {
             <FormError message={submitError} />
 
             <Button type="submit" loading={submitting} className="w-full">
-              دخول
+              {t('login.submit')}
             </Button>
           </form>
 
           <p className="mt-4 text-sm leading-[1.7] text-muted text-start">
-            لسه معندكش حساب؟{' '}
+            {t('login.noAccount')}{' '}
             <Link
               to="/register"
               className="font-semibold text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
-              إنشاء حساب
+              {t('login.createAccount')}
             </Link>
           </p>
         </div>

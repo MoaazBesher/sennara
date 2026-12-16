@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 import { submitCaseReview } from '../lib/reviews'
 import Avatar from './Avatar'
@@ -15,6 +16,7 @@ export default function ReviewForm({
   studentAvatar,
   onSuccess,
 }) {
+  const { t } = useLang()
   const commentId = useId()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -50,7 +52,7 @@ export default function ReviewForm({
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
       <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
-        قيّم الطالب
+        {t('reviewForm.title')}
       </h2>
 
       <div className="flex items-center gap-2">
@@ -61,7 +63,7 @@ export default function ReviewForm({
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-            التقييم
+            {t('reviewForm.ratingLabel')}
           </span>
           <StarRating
             value={rating}
@@ -75,13 +77,13 @@ export default function ReviewForm({
             htmlFor={commentId}
             className="text-sm leading-[1.7] font-semibold text-ink-text"
           >
-            تعليق (اختياري)
+            {t('reviewForm.commentLabel')}
           </label>
           <textarea
             id={commentId}
             maxLength={400}
             disabled={submitting}
-            placeholder="احكي تجربتك مع الطالب باختصار"
+            placeholder={t('reviewForm.commentPlaceholder')}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
@@ -100,7 +102,7 @@ export default function ReviewForm({
             disabled={rating < 1}
             className="w-full sm:w-auto"
           >
-            ابعت التقييم
+            {t('reviewForm.submit')}
           </Button>
         </div>
       </form>

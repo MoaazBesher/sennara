@@ -6,12 +6,14 @@ import CaseCard from '../components/CaseCard'
 import CaseCardSkeleton from '../components/CaseCardSkeleton'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { listMyCases } from '../lib/cases'
 import { toArabicError } from '../lib/errors'
 import { listPatientReviews } from '../lib/reviews'
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const { t } = useLang()
   const [cases, setCases] = useState([])
   const [reviewedCaseIds, setReviewedCaseIds] = useState(() => new Set())
   const [loading, setLoading] = useState(true)
@@ -58,13 +60,13 @@ export default function Dashboard() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl leading-[1.45] font-bold text-ink-text text-start">
-            حالاتي
+            {t('dashboard.title')}
           </h2>
           <Link
             to="/cases/new"
             className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill bg-ink px-4 text-[15px] font-semibold text-canvas transition-[background-color] duration-150 ease-out hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
           >
-            حالة جديدة
+            {t('dashboard.newCase')}
           </Link>
         </div>
 
@@ -82,13 +84,13 @@ export default function Dashboard() {
               <ClipboardList size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink-text">
-              لسه مفيش حالات. انشر أول حالة.
+              {t('dashboard.empty')}
             </p>
             <Link
               to="/cases/new"
               className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
-              حالة جديدة
+              {t('dashboard.newCase')}
             </Link>
           </div>
         ) : (
@@ -108,7 +110,7 @@ export default function Dashboard() {
                         to={`/cases/${item.id}`}
                         className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
-                        قيّم الطالب
+                        {t('dashboard.rateStudent')}
                       </Link>
                     </div>
                   )}

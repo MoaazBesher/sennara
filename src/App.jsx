@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { LangProvider } from './i18n'
 import Account from './pages/Account'
 import CaseDetail from './pages/CaseDetail'
 import CasesFeed from './pages/CasesFeed'
@@ -19,7 +20,8 @@ import Register from './pages/Register'
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
+      <LangProvider>
+        <AuthProvider>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
@@ -114,7 +116,8 @@ export default function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </AuthProvider>
+        </AuthProvider>
+      </LangProvider>
     </BrowserRouter>
   )
 }

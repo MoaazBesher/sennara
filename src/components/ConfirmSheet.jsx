@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLang } from '../i18n'
 import Button from './Button'
 import FormError from './FormError'
 
@@ -7,13 +8,15 @@ export default function ConfirmSheet({
   title,
   message,
   confirmLabel,
-  cancelLabel = 'إلغاء',
+  cancelLabel,
   confirmVariant = 'primary',
   loading = false,
   error = '',
   onConfirm,
   onCancel,
 }) {
+  const { t } = useLang()
+  const resolvedCancelLabel = cancelLabel ?? t('common.cancel')
   const dialogRef = useRef(null)
   const previousFocusRef = useRef(null)
 
@@ -124,7 +127,7 @@ export default function ConfirmSheet({
             onClick={onCancel}
             className="w-full sm:w-auto"
           >
-            {cancelLabel}
+            {resolvedCancelLabel}
           </Button>
         </div>
       </div>

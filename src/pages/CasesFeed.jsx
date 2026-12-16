@@ -12,8 +12,8 @@ import FormError from '../components/FormError'
 import SelectField from '../components/SelectField'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import {
-  AI_LABELS,
   aiEnabled,
   aiFallbackMessage,
   aiStatus,
@@ -54,6 +54,7 @@ function dedupeCasesById(list) {
 
 export default function CasesFeed() {
   const { user, profile, studentProfile, role } = useAuth()
+  const { lang, t } = useLang()
   const studentData = studentProfile || profile
 
   const [cases, setCases] = useState([])
@@ -329,19 +330,19 @@ export default function CasesFeed() {
   }
 
   function distanceReason(match) {
-    const dist = formatDistance(match?.distanceKm)
-    return dist ? `على بعد ${dist}` : ''
+    const dist = formatDistance(match?.distanceKm, lang)
+    return dist ? t('feed.distanceAway', { dist }) : ''
   }
 
   const showAiButton = aiEnabled() && !isTaskUnsupported('rank-cases')
   const aiButtonDisabled = loading || activeListCount === 0 || aiLoading || !aiAvail.available
   const activeFallback = aiFallbackByTab[activeTab]
 
-  const nearestDist = formatDistance(nearest?.match?.distanceKm)
+  const nearestDist = formatDistance(nearest?.match?.distanceKm, lang)
   const nearestLine = nearest
     ? nearestDist
-      ? `مفيش حالات قريبة منك دلوقتي، أقرب حالة "${nearest.caseItem.title}" على بعد ${nearestDist}`
-      : `مفيش حالات قريبة منك دلوقتي، أقرب حالة "${nearest.caseItem.title}"`
+      ? t('feed.nearestFallbackWithDist', { title: nearest.caseItem.title, dist: nearestDist })
+      : t('feed.nearestFallback', { title: nearest.caseItem.title })
     : ''
 
   return (
@@ -349,17 +350,17 @@ export default function CasesFeed() {
       <div className="flex flex-col gap-4 text-start">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-            الحالات المتاحة
+            {t('feed.title')}
           </h1>
           <p className="text-sm leading-[1.7] text-ink-muted">
-            حالات مريض محتاجة طالب. الاسم مخفي لحد ما المريض يختار.
+            {t('feed.subtitle')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             role="tablist"
-            aria-label="عرض الحالات"
+            aria-label={t('feed.tabsLabel')}
             className="inline-flex w-full rounded-pill border border-hairline bg-skeleton p-1 sm:w-auto"
           >
             <button
@@ -373,7 +374,7 @@ export default function CasesFeed() {
                   : 'text-ink-muted hover:text-ink-text'
               }`}
             >
-              مناسب ليك
+              {t('feed.tabMatched')}
             </button>
             <button
               type="button"
@@ -386,16 +387,16 @@ export default function CasesFeed() {
                   : 'text-ink-muted hover:text-ink-text'
               }`}
             >
-              الكل
+              {t('feed.tabAll')}
             </button>
           </div>
 
           {showAiButton && (
             <AiButton
-              label={AI_LABELS.feedButton}
+              label={t('ai.feedButton')}
               running={aiLoading}
               disabled={aiButtonDisabled}
-              title={activeListCount === 0 ? 'مفيش حالات نرتّبها دلوقتي' : undefined}
+              title={activeListCount === 0 ? t('feed.aiDisabledTitle') : undefined}
               onClick={handleAiSort}
             />
           )}
@@ -410,14 +411,14 @@ export default function CasesFeed() {
             className="text-xs leading-[1.6] font-medium text-ink-muted"
           >
             {aiSlow
-              ? `${AI_LABELS.feedStatus} ${AI_LABELS.slowClause}`
-              : AI_LABELS.feedStatus}
+              ? `${t('ai.feedStatus')} ${t('ai.slowClause')}`
+              : t('ai.feedStatus')}
           </p>
         )}
 
         {!loading && activeListCount === 0 && (
           <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-            مفيش اقتراحات دلوقتي
+            {t('feed.noSuggestions')}
           </p>
         )}
 
@@ -441,7 +442,7 @@ export default function CasesFeed() {
                 : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
             }`}
           >
-            كل الأنواع
+            {t('feed.allTypes')}
           </button>
           {CASE_TYPES.map((item) => {
             const active = selectedType === item.value
@@ -457,7 +458,7 @@ export default function CasesFeed() {
                     : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                 }`}
               >
-                {item.label}
+                {t(`caseType.${item.value}`)}
               </button>
             )
           })}
@@ -465,22 +466,22 @@ export default function CasesFeed() {
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <SelectField
-            label="المدينة"
+            label={t('feed.cityLabel')}
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
           >
-            <option value="">كل المدن</option>
+            <option value="">{t('feed.allCities')}</option>
             {CITIES.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {t(`city.${item.value}`)}
               </option>
             ))}
           </SelectField>
 
           <TextField
-            label="بحث"
+            label={t('feed.searchLabel')}
             type="search"
-            placeholder="ابحث في العنوان أو الوصف"
+            placeholder={t('feed.searchPlaceholder')}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
@@ -489,7 +490,7 @@ export default function CasesFeed() {
         {isFiltered && (
           <div className="flex justify-start">
             <Button variant="ghost" onClick={clearFilters}>
-              مسح الفلاتر
+              {t('feed.clearFilters')}
             </Button>
           </div>
         )}
@@ -509,15 +510,15 @@ export default function CasesFeed() {
             </div>
             <p className="text-base font-semibold text-ink-text">
               {activeTab === 'matched'
-                ? 'مفيش حالات لسه.'
-                : 'لسه مفيش حالات متاحة. ارجع بعد شوية.'}
+                ? t('feed.emptyMatched')
+                : t('feed.emptyAll')}
             </p>
             {activeTab === 'matched' && role === 'patient' && (
               <Link
                 to="/cases/new"
                 className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
               >
-                انشر حالة
+                {t('feed.postCase')}
               </Link>
             )}
           </div>
@@ -528,10 +529,10 @@ export default function CasesFeed() {
                 <Search size={24} strokeWidth={1.75} aria-hidden="true" />
               </div>
               <p className="text-base font-semibold text-ink-text">
-                مفيش حالات بالمواصفات دي. جرّب تشيل فلتر.
+                {t('feed.noFilterMatches')}
               </p>
               <Button variant="secondary" onClick={clearFilters} className="mt-2">
-                مسح الفلاتر
+                {t('feed.clearFilters')}
               </Button>
             </div>
           ) : (
@@ -539,7 +540,7 @@ export default function CasesFeed() {
               {allAiResult && (
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-[13px] font-semibold text-ink-text text-start">
-                    مرتّبة بالذكاء الاصطناعي
+                    {t('feed.aiOrdered')}
                   </h2>
                   <AiBadge />
                   <Button
@@ -547,7 +548,7 @@ export default function CasesFeed() {
                     onClick={() => handleRevertAi('all')}
                     className="h-9 min-h-9 px-2 text-sm text-ink-text"
                   >
-                    {AI_LABELS.revert}
+                    {t('ai.revert')}
                   </Button>
                 </div>
               )}
@@ -565,7 +566,7 @@ export default function CasesFeed() {
 
               {allAiResult && (
                 <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-                  {AI_LABELS.honesty}
+                  {t('ai.honesty')}
                 </p>
               )}
 
@@ -576,7 +577,7 @@ export default function CasesFeed() {
                     loading={loadingMore}
                     onClick={handleLoadMore}
                   >
-                    تحميل المزيد
+                    {t('common.loadMore')}
                   </Button>
                 </div>
               )}
@@ -588,11 +589,11 @@ export default function CasesFeed() {
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink-text">
-              مفيش حالات بالمواصفات دي. جرّب تشيل فلتر.
+              {t('feed.noFilterMatches')}
             </p>
             {isFiltered && (
               <Button variant="secondary" onClick={clearFilters} className="mt-2">
-                مسح الفلاتر
+                {t('feed.clearFilters')}
               </Button>
             )}
           </div>
@@ -608,7 +609,7 @@ export default function CasesFeed() {
               <>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h2 className="text-[13px] font-semibold text-ink-text text-start">
-                    {matchedAiResult ? 'مرتّبة بالذكاء الاصطناعي' : 'الأقرب لك'}
+                    {matchedAiResult ? t('feed.aiOrdered') : t('feed.nearestToYou')}
                   </h2>
                   {matchedAiResult && <AiBadge />}
                   {matchedAiResult && (
@@ -617,7 +618,7 @@ export default function CasesFeed() {
                       onClick={() => handleRevertAi('matched')}
                       className="h-9 min-h-9 px-2 text-sm text-ink-text"
                     >
-                      {AI_LABELS.revert}
+                      {t('ai.revert')}
                     </Button>
                   )}
                 </div>
@@ -640,7 +641,7 @@ export default function CasesFeed() {
 
                 {matchedAiResult && (
                   <p className="mt-2 text-xs leading-[1.6] font-medium text-ink-muted">
-                    {AI_LABELS.honesty}
+                    {t('ai.honesty')}
                   </p>
                 )}
               </>
@@ -649,7 +650,7 @@ export default function CasesFeed() {
             {restRows.length > 0 && (
               <>
                 <h2 className="mt-6 mb-2 border-t border-hairline pt-4 text-[13px] font-semibold text-ink-muted text-start">
-                  باقي الحالات
+                  {t('feed.restCases')}
                 </h2>
                 <div className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''}`}>
                   {restRows.map(({ caseItem, match }) =>
@@ -666,7 +667,7 @@ export default function CasesFeed() {
                   loading={loadingMore}
                   onClick={handleLoadMore}
                 >
-                  تحميل المزيد
+                  {t('common.loadMore')}
                 </Button>
               </div>
             )}

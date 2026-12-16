@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
+import { useLang } from '../i18n'
 
 export default function TopTabs({ items }) {
+  const { t } = useLang()
   const navRef = useRef(null)
 
   useEffect(() => {
@@ -15,7 +17,7 @@ export default function TopTabs({ items }) {
     <div className="hidden md:block">
       <nav
         ref={navRef}
-        aria-label="التنقل الرئيسي"
+        aria-label={t('nav.ariaMain')}
         className="mx-auto flex w-full max-w-[1120px] items-stretch gap-1 overflow-x-auto px-6"
       >
         {items.map((item) => {

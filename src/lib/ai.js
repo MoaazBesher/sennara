@@ -3,6 +3,7 @@
 // name, change this one line and nothing else. If the constant is empty, every
 // function here is a no-op and the app keeps the local ranking from
 // src/lib/match.js. See DATA-MODEL.md section 15.
+import { getLang, translate } from '../i18n'
 import { buildCaseAnalysis } from './analysis'
 import { redrawPhotoForAnalysis } from './image'
 
@@ -103,14 +104,14 @@ export function subscribeAiStatus(listener) {
   }
 }
 
-export function aiFallbackMessage(errorType) {
+export function aiFallbackMessage(errorType, lang = getLang()) {
   if (errorType === 'quota') {
-    return AI_LABELS.fallback.quota
+    return translate('ai.fallbackQuota', null, lang)
   }
   if (errorType === 'timeout') {
-    return AI_LABELS.fallback.timeout
+    return translate('ai.fallbackTimeout', null, lang)
   }
-  return AI_LABELS.fallback.default
+  return translate('ai.fallbackDefault', null, lang)
 }
 
 export function applyAiOrder(list, order) {

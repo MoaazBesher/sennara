@@ -1,3 +1,4 @@
+import { useLang } from '../i18n'
 import { timeAgo } from '../lib/format'
 import { resolveReviewByline } from '../lib/reviews'
 import Button from './Button'
@@ -9,6 +10,7 @@ export default function ReviewList({
   loadingMore = false,
   onLoadMore,
 }) {
+  const { lang, t } = useLang()
   if (reviews.length === 0) {
     return null
   }
@@ -25,7 +27,7 @@ export default function ReviewList({
               {resolveReviewByline(review)}
             </span>
             <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-              {timeAgo(review.createdAt)}
+              {timeAgo(review.createdAt, lang)}
             </span>
           </div>
 
@@ -46,7 +48,7 @@ export default function ReviewList({
             loading={loadingMore}
             onClick={onLoadMore}
           >
-            تحميل المزيد
+            {t('common.loadMore')}
           </Button>
         </div>
       )}

@@ -6,21 +6,23 @@ import Button from '../components/Button'
 import CaseCardSkeleton from '../components/CaseCardSkeleton'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 import { timeAgo } from '../lib/format'
 import { getCaseById, listStudentRequests } from '../lib/requests'
 
 const REQUEST_STATUS_BADGES = {
-  pending: { label: 'قيد المراجعة', className: 'bg-skeleton text-ink-muted' },
-  accepted: { label: 'مقبول', className: 'bg-success-soft text-success' },
-  rejected: { label: 'مرفوض', className: 'bg-danger-soft text-danger' },
-  withdrawn: { label: 'ملغي', className: 'bg-skeleton text-ink-muted' },
+  pending: { labelKey: 'requestStatus.pending', className: 'bg-skeleton text-ink-muted' },
+  accepted: { labelKey: 'requestStatus.accepted', className: 'border border-hairline dark:border-hairline-strong text-ink-text' },
+  rejected: { labelKey: 'requestStatus.rejected', className: 'text-ink-muted' },
+  withdrawn: { labelKey: 'requestStatus.withdrawn', className: 'text-ink-muted' },
 }
 
 const BATCH_SIZE = 20
 
 export default function MyRequests() {
   const { user } = useAuth()
+  const { lang, t } = useLang()
   const [requests, setRequests] = useState([])
   const [casesMap, setCasesMap] = useState({})
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE)
@@ -108,7 +110,7 @@ export default function MyRequests() {
     <AppShell>
       <div className="flex flex-col gap-4 text-start">
         <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-          طلباتي
+          {t('myRequests.title')}
         </h1>
 
         <FormError message={error} />
@@ -125,13 +127,13 @@ export default function MyRequests() {
               <Inbox size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink-text">
-              لسه مبعتش طلبات.
+              {t('myRequests.empty')}
             </p>
             <Link
               to="/cases"
               className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
-              شوف الحالات
+              {t('myRequests.browseCases')}
             </Link>
           </div>
         ) : (
@@ -151,20 +153,20 @@ export default function MyRequests() {
                   <article className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start transition-colors duration-150 ease-out motion-reduce:transition-none md:hover:bg-card-hover">
                     <div className="flex items-start justify-between gap-2">
                       <h2 className="line-clamp-2 text-lg leading-[1.5] font-semibold text-ink-text">
-                        {caseData?.title || 'حالة'}
+                        {caseData?.title || t('myRequests.fallbackTitle')}
                       </h2>
                       <span
                         className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${badge.className}`}
                       >
-                        {badge.label}
+                        {t(badge.labelKey)}
                       </span>
                     </div>
 
                     <p className="text-xs leading-[1.6] font-medium text-ink-muted">
                       {caseData
-                        ? `${caseData.city} · ${caseData.area} · `
+                        ? `${t(`city.${caseData.city}`)} · ${caseData.area} · `
                         : ''}
-                      {timeAgo(req.createdAt)}
+                      {timeAgo(req.createdAt, lang)}
                     </p>
                   </article>
                 </Link>
@@ -178,7 +180,7 @@ export default function MyRequests() {
                   loading={loadingMore}
                   onClick={handleLoadMore}
                 >
-                  تحميل المزيد
+                  {t('common.loadMore')}
                 </Button>
               </div>
             )}

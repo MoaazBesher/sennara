@@ -1,3 +1,5 @@
+import { getLang } from '../i18n/index.js'
+
 export function normalizePlace(value) {
   return String(value || '')
     .trim()
@@ -23,18 +25,20 @@ export function caseInAreas(caseItem, serviceAreas) {
   )
 }
 
-export function timeAgo(timestamp) {
+export function timeAgo(timestamp, lang = getLang()) {
+  const isEn = lang === 'en'
   if (!timestamp) {
-    return 'الآن'
+    return isEn ? 'Just now' : 'الآن'
   }
   const date = typeof timestamp.toDate === 'function' ? timestamp.toDate() : new Date(timestamp)
   const diffSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000))
 
   if (diffSeconds < 60) {
-    return 'الآن'
+    return isEn ? 'Just now' : 'الآن'
   }
   const diffMinutes = Math.floor(diffSeconds / 60)
   if (diffMinutes < 60) {
+    if (isEn) return `${diffMinutes}m ago`
     if (diffMinutes === 1) return 'منذ دقيقة'
     if (diffMinutes === 2) return 'منذ دقيقتين'
     if (diffMinutes <= 10) return `منذ ${diffMinutes} دقايق`
@@ -42,12 +46,14 @@ export function timeAgo(timestamp) {
   }
   const diffHours = Math.floor(diffMinutes / 60)
   if (diffHours < 24) {
+    if (isEn) return `${diffHours}h ago`
     if (diffHours === 1) return 'منذ ساعة'
     if (diffHours === 2) return 'منذ ساعتين'
     if (diffHours <= 10) return `منذ ${diffHours} ساعات`
     return `منذ ${diffHours} ساعة`
   }
   const diffDays = Math.floor(diffHours / 24)
+  if (isEn) return `${diffDays}d ago`
   if (diffDays === 1) return 'منذ يوم'
   if (diffDays === 2) return 'منذ يومين'
   if (diffDays <= 10) return `منذ ${diffDays} أيام`

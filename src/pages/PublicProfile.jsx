@@ -8,6 +8,7 @@ import FormError from '../components/FormError'
 import ReviewList from '../components/ReviewList'
 import StarRating from '../components/StarRating'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 import { db } from '../lib/firebase'
 import { listPatientReviews, listStudentReviews } from '../lib/reviews'
@@ -17,6 +18,7 @@ const REVIEWS_PAGE_SIZE = 20
 export default function PublicProfile() {
   const { studentId } = useParams()
   const { user, role } = useAuth()
+  const { t } = useLang()
 
   const [student, setStudent] = useState(null)
   const [reviews, setReviews] = useState([])
@@ -104,7 +106,7 @@ export default function PublicProfile() {
               aria-hidden="true"
               className="rtl:rotate-180"
             />
-            <span>رجوع</span>
+            <span>{t('common.back')}</span>
           </Link>
         </div>
 
@@ -127,13 +129,13 @@ export default function PublicProfile() {
         ) : notFound || !student ? (
           <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-6">
             <p className="text-base font-semibold text-ink-text">
-              الصفحة دي مش موجودة.
+              {t('publicProfile.notFound')}
             </p>
             <Link
               to={backPath}
               className="inline-flex h-11 min-h-11 items-center justify-center rounded-pill border border-hairline bg-transparent px-4 text-[15px] font-semibold text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
             >
-              رجوع
+              {t('common.back')}
             </Link>
           </div>
         ) : (
@@ -150,7 +152,7 @@ export default function PublicProfile() {
                     {student.name}
                   </h1>
                   <p className="text-sm leading-[1.7] text-ink-muted">
-                    {student.faculty} · {student.university} · سنة {student.year}
+                    {student.faculty} · {student.university} · {t('common.year', { year: student.year })}
                   </p>
                 </div>
               </div>
@@ -158,7 +160,7 @@ export default function PublicProfile() {
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1 rounded-xl bg-skeleton p-4">
                   <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                    حالات اتقيّمت
+                    {t('publicProfile.reviewedCases')}
                   </span>
                   <span className="text-xl leading-[1.45] font-bold text-ink-text">
                     {Number(student.ratingCount ?? 0)}
@@ -167,7 +169,7 @@ export default function PublicProfile() {
 
                 <div className="flex flex-col gap-1 rounded-xl bg-skeleton p-4">
                   <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                    التقييم
+                    {t('publicProfile.rating')}
                   </span>
                   {Number(student.ratingCount ?? 0) > 0 ? (
                     <StarRating
@@ -177,7 +179,7 @@ export default function PublicProfile() {
                     />
                   ) : (
                     <span className="text-base leading-[1.6] font-bold text-ink-text">
-                      لسه مفيش تقييم
+                      {t('publicProfile.noRating')}
                     </span>
                   )}
                 </div>
@@ -187,13 +189,13 @@ export default function PublicProfile() {
                 student.serviceAreas.length > 0 && (
                   <div className="flex flex-col gap-2">
                     <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-                      مناطق الخدمة
+                      {t('areas.label')}
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {student.serviceAreas.map((area) => (
                         <span
                           key={area}
-                          className="inline-flex h-7 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text"
+                          className="inline-flex h-7 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text"
                         >
                           {area}
                         </span>
@@ -212,7 +214,7 @@ export default function PublicProfile() {
             {visibleReviews.length > 0 && (
               <section className="flex flex-col gap-4">
                 <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
-                  التقييمات
+                  {t('publicProfile.reviewsHeading')}
                 </h2>
                 <ReviewList
                   reviews={visibleReviews}

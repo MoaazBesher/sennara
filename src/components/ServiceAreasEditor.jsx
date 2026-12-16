@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
+import { useLang } from '../i18n'
 import { CITIES } from '../lib/constants'
 import { normalizePlace } from '../lib/format'
 import Button from './Button'
@@ -9,8 +10,10 @@ export default function ServiceAreasEditor({
   onChange,
   disabled = false,
   error = '',
-  label = 'مناطق الخدمة',
+  label,
 }) {
+  const { t } = useLang()
+  const resolvedLabel = label ?? t('areas.label')
   const [customArea, setCustomArea] = useState('')
   const [localError, setLocalError] = useState('')
 
@@ -27,7 +30,7 @@ export default function ServiceAreasEditor({
       return
     }
     if (value.length >= 10) {
-      setLocalError('الحد الأقصى 10 مناطق')
+      setLocalError(t('areas.errorMax'))
       return
     }
     onChange([...value, cityValue])
@@ -37,7 +40,7 @@ export default function ServiceAreasEditor({
     setLocalError('')
     const trimmed = customArea.trim()
     if (trimmed.length < 2 || trimmed.length > 40) {
-      setLocalError('اسم المنطقة لازم يكون من 2 إلى 40 حرف')
+      setLocalError(t('areas.errorLength'))
       return
     }
     if (hasArea(value, trimmed)) {
@@ -45,7 +48,7 @@ export default function ServiceAreasEditor({
       return
     }
     if (value.length >= 10) {
-      setLocalError('الحد الأقصى 10 مناطق')
+      setLocalError(t('areas.errorMax'))
       return
     }
     onChange([...value, trimmed])
@@ -63,7 +66,7 @@ export default function ServiceAreasEditor({
   return (
     <div className="flex flex-col gap-2 text-start">
       <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-        {label}
+        {resolvedLabel}
       </span>
 
       <div className="flex flex-wrap gap-2">
@@ -82,7 +85,7 @@ export default function ServiceAreasEditor({
                   : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
               }`}
             >
-              {city.label}
+              {t(`city.${city.value}`)}
             </button>
           )
         })}
@@ -94,8 +97,8 @@ export default function ServiceAreasEditor({
           value={customArea}
           disabled={disabled}
           maxLength={40}
-          placeholder="أضف منطقة تانية"
-          aria-label="أضف منطقة تانية"
+          placeholder={t('areas.placeholder')}
+          aria-label={t('areas.placeholder')}
           onChange={(e) => setCustomArea(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -112,7 +115,7 @@ export default function ServiceAreasEditor({
           onClick={handleAddCustom}
           className="shrink-0"
         >
-          إضافة
+          {t('common.add')}
         </Button>
       </div>
 
@@ -121,14 +124,14 @@ export default function ServiceAreasEditor({
           {value.map((area) => (
             <span
               key={area}
-              className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text"
+              className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text"
             >
               <span>{area}</span>
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => handleRemove(area)}
-                aria-label={`إزالة ${area}`}
+                aria-label={t('common.removeArea', { area })}
                 className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-ink-text hover:bg-hover-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -144,7 +147,7 @@ export default function ServiceAreasEditor({
         </p>
       ) : (
         <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-          اختر من المدن أو أضف اسم الحي أو المنطقة (من 1 إلى 10 مناطق).
+          {t('areas.helper')}
         </p>
       )}
     </div>

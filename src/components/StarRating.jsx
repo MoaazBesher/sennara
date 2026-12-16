@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Star } from 'lucide-react'
+import { useLang } from '../i18n'
 
 const STARS = [1, 2, 3, 4, 5]
 
@@ -10,13 +11,14 @@ export default function StarRating({
   count,
   disabled = false,
 }) {
+  const { t } = useLang()
   const [hovered, setHovered] = useState(0)
 
   if (readOnly) {
     const filledLimit = Math.round(Number(value || 0))
     return (
       <div className="inline-flex items-center gap-2">
-        <div className="inline-flex items-center gap-1" aria-label={`${value} من 5`}>
+        <div className="inline-flex items-center gap-1" aria-label={t('starRating.valueOf5', { value })}>
           {STARS.map((star) => {
             const filled = star <= filledLimit
             return (
@@ -27,8 +29,8 @@ export default function StarRating({
                 aria-hidden="true"
                 className={
                   filled
-                    ? 'fill-warning text-warning'
-                    : 'text-ink-subtle'
+                    ? 'fill-ink-text text-ink-text'
+                    : 'text-hairline'
                 }
               />
             )
@@ -36,7 +38,7 @@ export default function StarRating({
         </div>
         {typeof count === 'number' && count > 0 && (
           <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-            {Number(value).toFixed(1)} ({count} تقييم)
+            {t('starRating.count', { avg: Number(value).toFixed(1), count })}
           </span>
         )}
       </div>
@@ -62,7 +64,7 @@ export default function StarRating({
   return (
     <div
       role="radiogroup"
-      aria-label="التقييم بالنجوم"
+      aria-label={t('starRating.groupLabel')}
       className="inline-flex items-center gap-1"
       onMouseLeave={() => setHovered(0)}
     >
@@ -75,7 +77,7 @@ export default function StarRating({
             type="button"
             role="radio"
             aria-checked={checked}
-            aria-label={`${star} من 5`}
+            aria-label={t('starRating.valueOf5', { value: star })}
             disabled={disabled}
             onMouseEnter={() => !disabled && setHovered(star)}
             onClick={() => !disabled && onChange?.(star)}
@@ -88,8 +90,8 @@ export default function StarRating({
               aria-hidden="true"
               className={
                 filled
-                  ? 'fill-warning text-warning'
-                  : 'text-ink-subtle'
+                  ? 'fill-ink-text text-ink-text'
+                  : 'text-hairline'
               }
             />
           </button>

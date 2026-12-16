@@ -17,11 +17,11 @@ import ReviewForm from '../components/ReviewForm'
 import StarRating from '../components/StarRating'
 import SuggestedStudents from '../components/SuggestedStudents'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { ANALYSIS_ENABLED } from '../lib/ai'
 import { getCaseAnalysis, saveCaseAnalysis } from '../lib/analysis'
 import { setCaseContactVisibility } from '../lib/cases'
 import { ensureChatExists, updateCaseStatus } from '../lib/chat'
-import { CASE_TYPES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
 import { db } from '../lib/firebase'
 import { timeAgo } from '../lib/format'
@@ -57,10 +57,10 @@ function withTimeout(promise, ms, step) {
 }
 
 const STATUS_BADGES = {
-  open: { label: 'مفتوحة', className: 'bg-success-soft text-success' },
-  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
-  closed: { label: 'مغلقة', className: 'bg-skeleton text-ink-muted' },
+  open: { labelKey: 'status.open', className: 'border border-hairline dark:border-hairline-strong text-ink-text' },
+  matched: { labelKey: 'status.matched', className: 'bg-skeleton text-ink-text' },
+  in_treatment: { labelKey: 'status.in_treatment', className: 'bg-skeleton text-ink-text font-bold' },
+  closed: { labelKey: 'status.closed', className: 'text-ink-muted' },
 }
 
 export default function CaseDetail() {
@@ -68,6 +68,7 @@ export default function CaseDetail() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, profile, role } = useAuth()
+  const { lang, t } = useLang()
   const noteId = useId()
 
   const [caseItem, setCaseItem] = useState(null)
@@ -103,7 +104,7 @@ export default function CaseDetail() {
 
   const loadDetail = useCallback(async () => {
     if (!id || !user?.uid || !role) {
-      setLoadError('مش قادرين نحمّل الحالة دلوقتي. جرّب تاني.')
+      setLoadError(t('caseDetail.loadError'))
       setLoading(false)
       return
     }
@@ -222,7 +223,7 @@ export default function CaseDetail() {
       if (err?.code === 'deadline-exceeded') {
         slowStep = err.step || slowStep
         if (!usedCache) {
-          setLoadError('الطلب أخد وقت أطول من المعتاد. جرّب تاني.')
+          setLoadError(t('caseDetail.timeoutError'))
         }
       } else if (!usedCache) {
         setLoadError(toArabicError(err))
@@ -237,7 +238,7 @@ export default function CaseDetail() {
       }
       setLoading(false)
     }
-  }, [id, user?.uid, role])
+  }, [id, user?.uid, role, t])
 
   useEffect(() => {
     loadDetail()
@@ -406,8 +407,7 @@ export default function CaseDetail() {
     }
   }
 
-  const caseTypeInfo = CASE_TYPES.find((t) => t.value === caseItem?.caseType)
-  const caseTypeLabel = caseTypeInfo ? caseTypeInfo.label : caseItem?.caseType
+  const caseTypeLabel = caseItem?.caseType ? t(`caseType.${caseItem.caseType}`) : ''
   const statusInfo = STATUS_BADGES[caseItem?.status] || STATUS_BADGES.open
   const isOwner = role === 'patient' && caseItem?.patientId === user?.uid
   const isAcceptedStudent =
@@ -438,7 +438,7 @@ export default function CaseDetail() {
               aria-hidden="true"
               className="rtl:rotate-180"
             />
-            <span>رجوع</span>
+            <span>{t('common.back')}</span>
           </Link>
         </div>
 
@@ -456,26 +456,26 @@ export default function CaseDetail() {
           <div className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
             <FormError message={loadError} />
             <Button variant="secondary" onClick={loadDetail}>
-              جرّب تاني
+              {t('common.tryAgain')}
             </Button>
           </div>
         ) : notFound ? (
           <div className="rounded-2xl border border-hairline bg-surface p-6 text-center">
             <p className="text-base font-semibold text-ink-text">
-              الحالة دي مش موجودة.
+              {t('caseDetail.notFound')}
             </p>
           </div>
         ) : caseItem ? (
           <>
             <article className="flex flex-col gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
+                <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
                   {caseTypeLabel}
                 </span>
                 <span
                   className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                 >
-                  {statusInfo.label}
+                  {t(statusInfo.labelKey)}
                 </span>
               </div>
 
@@ -484,7 +484,7 @@ export default function CaseDetail() {
               </h1>
 
               <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-                {caseItem.city} · {caseItem.area} · {timeAgo(caseItem.createdAt)}
+                {t(`city.${caseItem.city}`)} · {caseItem.area} · {timeAgo(caseItem.createdAt, lang)}
               </p>
 
               {mapPoint && (
@@ -497,7 +497,7 @@ export default function CaseDetail() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
                       >
-                        شوف على الخريطة
+                        {t('caseDetail.viewOnMap')}
                       </a>
                     </div>
                   )}
@@ -505,9 +505,9 @@ export default function CaseDetail() {
                     // Static OpenStreetMap export iframe: no tile library, stylesheet, or JS bundle needed for one preview.
                     <iframe
                       src={mapEmbedSrc}
-                      title="خريطة المكان"
+                      title={t('caseDetail.mapTitle')}
                       loading="lazy"
-                      className="w-full aspect-[16/9] rounded-xl border border-hairline"
+                      className="w-full aspect-[2/1] rounded-xl border border-hairline grayscale contrast-105"
                     />
                   )}
                 </div>
@@ -524,22 +524,24 @@ export default function CaseDetail() {
               </p>
 
               {isOwner ? (
-                <div className="flex flex-col gap-3 border-t border-hairline pt-4">
+                <div className="flex flex-col gap-3 border-t border-hairline-subtle pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`inline-flex h-6 items-center rounded-pill px-3 text-xs font-semibold ${
                         caseItem.contactRevealed
-                          ? 'bg-success-soft text-success'
+                          ? 'border border-hairline dark:border-hairline-strong text-ink-text'
                           : 'bg-skeleton text-ink-muted'
                       }`}
                     >
-                      {caseItem.contactRevealed ? 'بياناتك ظاهرة' : 'بياناتك مخفية'}
+                      {caseItem.contactRevealed
+                        ? t('caseDetail.contactRevealed')
+                        : t('caseDetail.contactHidden')}
                     </span>
                   </div>
                   <p className="text-sm leading-[1.7] text-ink-text">
                     {caseItem.contactRevealed
-                      ? 'اسمك ورقمك ظاهرين للطالب اللي قبلته.'
-                      : 'اسمك ورقمك مش ظاهرين لأي طالب دلوقتي.'}
+                      ? t('caseDetail.contactRevealedDesc')
+                      : t('caseDetail.contactHiddenDesc')}
                   </p>
                   <div>
                     <Button
@@ -555,8 +557,8 @@ export default function CaseDetail() {
                       }}
                     >
                       {caseItem.contactRevealed
-                        ? 'اخفي بياناتي'
-                        : 'اظهر بياناتي للطالب'}
+                        ? t('caseDetail.hideContact')
+                        : t('caseDetail.revealContact')}
                     </Button>
                   </div>
                 </div>
@@ -574,16 +576,16 @@ export default function CaseDetail() {
                   />
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-ink-text">
-                      حالة مجهولة
+                      {t('caseCard.anonymous')}
                     </span>
                     <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                      الاسم ورقم التواصل مش بيظهروا غير لما المريض يسمح.
+                      {t('caseDetail.anonNote')}
                     </span>
                   </div>
                 </div>
               )}
               {canOpenChat && (
-                <div className="flex flex-col gap-2 border-t border-hairline pt-4">
+                <div className="flex flex-col gap-2 border-t border-hairline-subtle pt-4">
                   <FormError message={chatError} />
                   <div>
                     <Button
@@ -592,7 +594,7 @@ export default function CaseDetail() {
                       onClick={handleOpenChat}
                       className="w-full sm:w-auto"
                     >
-                      افتح المحادثة
+                      {t('caseDetail.openChat')}
                     </Button>
                   </div>
                 </div>
@@ -643,15 +645,15 @@ export default function CaseDetail() {
                   <section className="flex flex-col gap-2 rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
                     {justSubmittedReview && (
                       <p className="text-sm font-semibold text-success">
-                        شكرًا، تقييمك اتسجل.
+                        {t('caseDetail.reviewSaved')}
                       </p>
                     )}
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-ink-text">
-                        {resolveReviewByline(existingReview)}
+                        {resolveReviewByline(existingReview, caseItem)}
                       </span>
                       <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                        {timeAgo(existingReview.createdAt)}
+                        {timeAgo(existingReview.createdAt, lang)}
                       </span>
                     </div>
                     <StarRating value={existingReview.rating} readOnly />
@@ -667,7 +669,7 @@ export default function CaseDetail() {
                     patientId={user.uid}
                     patientName={profile?.name || ''}
                     studentId={caseItem.acceptedStudentId}
-                    studentName={acceptedRequest?.studentName || 'الطالب'}
+                    studentName={acceptedRequest?.studentName || t('offerSheet.defaultStudent')}
                     studentAvatar={acceptedStudentAvatar}
                     onSuccess={(rev) => {
                       setExistingReview(rev)
@@ -683,23 +685,23 @@ export default function CaseDetail() {
                   !(caseItem.contactRevealed === true && casePrivate?.revealed === true) ? (
                     <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                       <p className="text-sm leading-[1.7] text-ink-muted">
-                        طلبك اتقبل. بيانات التواصل هتظهر هنا لو المريض سمح بيها.
+                        {t('caseDetail.acceptedHiddenContact')}
                       </p>
                     </section>
                   ) : null
                 ) : studentRequest?.status === 'pending' ? (
                   <section className="flex flex-col items-start gap-4 rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                     <p className="text-sm leading-[1.7] text-ink-muted">
-                      طلبك وصل للمريض. هنبلغك أول ما يرد.
+                      {t('caseDetail.requestSent')}
                     </p>
                     <Button variant="primary" disabled>
-                      تم الطلب
+                      {t('caseDetail.requestedBtn')}
                     </Button>
                   </section>
                 ) : studentRequest?.status === 'rejected' ? (
                   <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                     <p className="text-sm leading-[1.7] text-ink-muted">
-                      المريض اختار طالب تاني.
+                      {t('caseDetail.requestRejected')}
                     </p>
                   </section>
                 ) : caseItem.status === 'open' ? (
@@ -709,7 +711,7 @@ export default function CaseDetail() {
                         variant="primary"
                         onClick={() => setShowRequestForm(true)}
                       >
-                        اطلب الحالة
+                        {t('caseDetail.requestBtn')}
                       </Button>
                     ) : (
                       <form
@@ -721,13 +723,13 @@ export default function CaseDetail() {
                             htmlFor={noteId}
                             className="text-sm leading-[1.7] font-semibold text-ink-text"
                           >
-                            رسالة للمريض (اختياري)
+                            {t('caseDetail.noteToPatient')}
                           </label>
                           <textarea
                             id={noteId}
                             maxLength={300}
                             disabled={sendingRequest}
-                            placeholder="اكتب نبذة قصيرة أو مواعيدك المناسبة"
+                            placeholder={t('caseDetail.notePlaceholder')}
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
@@ -741,7 +743,7 @@ export default function CaseDetail() {
 
                         <div className="flex flex-wrap items-center gap-2">
                           <Button type="submit" loading={sendingRequest}>
-                            ابعت الطلب
+                            {t('caseDetail.sendRequest')}
                           </Button>
                           <Button
                             type="button"
@@ -752,7 +754,7 @@ export default function CaseDetail() {
                               setRequestError('')
                             }}
                           >
-                            إلغاء
+                            {t('common.cancel')}
                           </Button>
                         </div>
                       </form>
@@ -761,7 +763,7 @@ export default function CaseDetail() {
                 ) : (
                   <section className="rounded-2xl border border-hairline bg-surface p-4 md:p-6">
                     <p className="text-sm leading-[1.7] text-ink-muted">
-                      الحالة دي مش متاحة للطلبات دلوقتي.
+                      {t('caseDetail.notOpenForRequests')}
                     </p>
                   </section>
                 )}
@@ -776,35 +778,37 @@ export default function CaseDetail() {
                       <span
                         className={`inline-flex h-6 w-fit items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
                       >
-                        {statusInfo.label}
+                        {t(statusInfo.labelKey)}
                       </span>
                       <p className="text-base font-semibold text-ink-text">
                         {acceptedRequest.studentName}
                       </p>
                       <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-                        {acceptedRequest.studentFaculty} · سنة{' '}
-                        {acceptedRequest.studentYear}
+                        {acceptedRequest.studentFaculty} ·{' '}
+                        {t('common.year', { year: acceptedRequest.studentYear })}
                       </p>
                     </div>
                   )}
 
                 <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
-                  الطلبات ({caseItem.requestCount ?? requests.length})
+                  {t('caseDetail.requestsHeading', {
+                    count: caseItem.requestCount ?? requests.length,
+                  })}
                 </h2>
 
                 {requests.length > Number(caseItem.requestCount ?? 0) && (
                   <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-                    عدد الطلبات الفعلي ({requests.length}) أكبر من العداد الظاهر.
+                    {t('caseDetail.counterMismatch', { actual: requests.length })}
                   </p>
                 )}
 
                 {requests.length === 0 ? (
                   <div className="rounded-2xl border border-hairline bg-surface p-4 text-start md:p-6">
                     <p className="text-base font-semibold text-ink-text">
-                      لسه مفيش طلبات على الحالة دي.
+                      {t('caseDetail.noRequests')}
                     </p>
                     <p className="mt-1 text-xs leading-[1.6] font-medium text-ink-muted">
-                      {caseTypeLabel} · {caseItem.city}
+                      {caseTypeLabel} · {t(`city.${caseItem.city}`)}
                     </p>
                   </div>
                 ) : (
@@ -838,7 +842,7 @@ export default function CaseDetail() {
                 {caseItem.status === 'open' ? (
                   <>
                     <h2 className="text-xl leading-[1.45] font-bold text-ink-text">
-                      طلبة متاحين
+                      {t('caseDetail.availableStudents')}
                     </h2>
                     {loadingCaseOffers ? (
                       <div className="flex flex-col gap-3">
@@ -847,7 +851,7 @@ export default function CaseDetail() {
                       </div>
                     ) : caseOffers.length === 0 ? (
                       <p className="text-sm leading-[1.7] text-ink-muted">
-                        مفيش طلبة متاحين دلوقتي. أول ما حد ينشر عرضه هيظهر هنا.
+                        {t('caseDetail.noAvailableOffers')}
                       </p>
                     ) : (
                       <div className="flex flex-col gap-3">
@@ -865,7 +869,7 @@ export default function CaseDetail() {
                   </>
                 ) : (
                   <p className="text-sm leading-[1.7] text-ink-muted">
-                    انشر حالة عشان نرتبلك الطلبة الأقرب ليك.
+                    {t('caseDetail.postCaseForOffers')}
                   </p>
                 )}
               </section>
@@ -878,46 +882,46 @@ export default function CaseDetail() {
         open={Boolean(confirmState)}
         title={
           confirmState?.type === 'accept'
-            ? `هتقبل ${confirmState.request.studentName}؟`
+            ? t('caseDetail.confirmAcceptTitle', { name: confirmState.request.studentName })
             : confirmState?.type === 'reject'
-              ? `هترفض طلب ${confirmState.request.studentName}؟`
+              ? t('caseDetail.confirmRejectTitle', { name: confirmState.request.studentName })
               : confirmState?.type === 'start_treatment'
-                ? 'هتبدأ العلاج؟'
+                ? t('caseDetail.confirmStartTitle')
                 : confirmState?.type === 'close_case'
-                  ? 'هتقفل الحالة؟'
+                  ? t('caseDetail.confirmCloseTitle')
                   : confirmState?.type === 'reveal_contact'
-                    ? 'هتظهر بياناتك؟'
+                    ? t('caseDetail.confirmRevealTitle')
                     : confirmState?.type === 'hide_contact'
-                      ? 'هتخفي بياناتك؟'
+                      ? t('caseDetail.confirmHideTitle')
                       : ''
         }
         message={
           confirmState?.type === 'accept'
-            ? 'اسمك ورقمك هيظهروا له، والحالة هتبقى "تم التطابق".'
+            ? t('caseDetail.confirmAcceptMsg')
             : confirmState?.type === 'reject'
-              ? 'الحالة هتفضل مفتوحة للطلاب التانيين.'
+              ? t('caseDetail.confirmRejectMsg')
               : confirmState?.type === 'start_treatment'
-                ? 'الحالة هتبقى "تحت العلاج".'
+                ? t('caseDetail.confirmStartMsg')
                 : confirmState?.type === 'close_case'
-                  ? 'مش هتقدر ترجعها مفتوحة تاني.'
+                  ? t('caseDetail.confirmCloseMsg')
                   : confirmState?.type === 'reveal_contact'
-                    ? 'اسمك ورقم موبايلك هيظهروا للطالب اللي هتقبله أو قبلته.'
+                    ? t('caseDetail.confirmRevealMsg')
                     : confirmState?.type === 'hide_contact'
-                      ? 'اسمك ورقم موبايلك مش هيظهروا للطالب تاني.'
+                      ? t('caseDetail.confirmHideMsg')
                       : ''
         }
         confirmLabel={
           confirmState?.type === 'accept'
-            ? 'قبول الطالب'
+            ? t('caseDetail.confirmAcceptBtn')
             : confirmState?.type === 'reject'
-              ? 'رفض الطلب'
+              ? t('caseDetail.confirmRejectBtn')
               : confirmState?.type === 'start_treatment'
-                ? 'ابدأ العلاج'
+                ? t('caseDetail.confirmStartBtn')
                 : confirmState?.type === 'close_case'
-                  ? 'اقفل الحالة'
+                  ? t('caseDetail.confirmCloseBtn')
                   : confirmState?.type === 'reveal_contact'
-                    ? 'اظهر بياناتي'
-                    : 'اخفي بياناتي'
+                    ? t('caseDetail.confirmRevealBtn')
+                    : t('caseDetail.confirmHideBtn')
         }
         confirmVariant={
           confirmState?.type === 'reject' || confirmState?.type === 'close_case'

@@ -7,6 +7,7 @@ import SelectField from '../components/SelectField'
 import ServiceAreasEditor from '../components/ServiceAreasEditor'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { CASE_TYPES, CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
 import {
@@ -21,6 +22,7 @@ const VALID_CITIES = new Set(CITIES.map((c) => c.value))
 
 export default function OfferEditor() {
   const { user, profile, studentProfile } = useAuth()
+  const { t } = useLang()
   const noteId = useId()
   const noteMessageId = `${noteId}-message`
 
@@ -114,24 +116,24 @@ export default function OfferEditor() {
     const trimmedNote = note.trim()
 
     if (trimmedHeadline.length < 8 || trimmedHeadline.length > 60) {
-      errors.headline = 'العنوان لازم يكون من 8 إلى 60 حرف'
+      errors.headline = t('offerEditor.errorHeadline')
     }
 
     const validTypes = caseTypes.filter((v) => VALID_CASE_TYPES.has(v))
     if (validTypes.length < 1) {
-      errors.caseTypes = 'اختر نوع حالة واحد على الأقل'
+      errors.caseTypes = t('offerEditor.errorCaseTypes')
     }
 
     if (serviceAreas.length < 1 || serviceAreas.length > 10) {
-      errors.serviceAreas = 'اختر من 1 إلى 10 مناطق خدمة'
+      errors.serviceAreas = t('register.errorAreas')
     }
 
     if (!VALID_CITIES.has(city)) {
-      errors.city = 'اختر المدينة من القائمة'
+      errors.city = t('offerEditor.errorCity')
     }
 
     if (trimmedNote.length > 300) {
-      errors.note = 'الملاحظة لازم تكون 300 حرف بالكتير'
+      errors.note = t('offerEditor.errorNote')
     }
 
     return errors
@@ -171,7 +173,7 @@ export default function OfferEditor() {
         existingOffer
       )
       setExistingOffer(saved)
-      setStatusMessage('تم حفظ العرض')
+      setStatusMessage(t('offerEditor.savedMsg'))
     } catch (err) {
       setSaveError(toArabicError(err))
     } finally {
@@ -190,7 +192,7 @@ export default function OfferEditor() {
       setExistingOffer((prev) =>
         prev ? { ...prev, active: nextActive } : prev
       )
-      setStatusMessage(nextActive ? 'تم تفعيل العرض' : 'تم إيقاف العرض')
+      setStatusMessage(nextActive ? t('offerEditor.activatedMsg') : t('offerEditor.pausedMsg'))
     } catch (err) {
       setSaveError(toArabicError(err))
     } finally {
@@ -207,15 +209,13 @@ export default function OfferEditor() {
       if (res.deleted) {
         setExistingOffer(null)
         setConfirmDelete(false)
-        setStatusMessage('تم مسح العرض')
+        setStatusMessage(t('offerEditor.deletedMsg'))
       } else {
         setExistingOffer((prev) =>
           prev ? { ...prev, active: false } : prev
         )
         setConfirmDelete(false)
-        setStatusMessage(
-          'تعذر مسح العرض، فتم إيقافه وإخفاؤه عن المرضى بدلًا من مسحه.'
-        )
+        setStatusMessage(t('offerEditor.deactivatedFallbackMsg'))
       }
     } catch (err) {
       setDeleteError(toArabicError(err))
@@ -233,17 +233,17 @@ export default function OfferEditor() {
         <div className="flex flex-col gap-1 text-start">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl leading-[1.35] font-bold text-ink-text">
-              {isEditing ? 'عرضك' : 'انشر عرضك للطلبة'}
+              {isEditing ? t('offerEditor.titleEdit') : t('offerEditor.titleCreate')}
             </h1>
             {isInactive && (
               <span className="inline-flex h-6 items-center rounded-pill bg-skeleton px-3 text-xs font-semibold text-ink-muted">
-                موقوف
+                {t('offerEditor.pausedBadge')}
               </span>
             )}
           </div>
           {isInactive && (
             <p className="text-sm leading-[1.7] text-ink-muted">
-              عرضك مش ظاهر للطلبة دلوقتي.
+              {t('offerEditor.pausedNote')}
             </p>
           )}
         </div>
@@ -263,10 +263,10 @@ export default function OfferEditor() {
             <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
               <div className="flex flex-col gap-1">
                 <TextField
-                  label="عنوان العرض"
+                  label={t('offerEditor.headlineLabel')}
                   type="text"
                   maxLength={60}
-                  placeholder="مثال: متاح لحالات الحشو وعلاج العصب"
+                  placeholder={t('offerEditor.headlinePlaceholder')}
                   value={headline}
                   onChange={(e) => {
                     setHeadline(e.target.value)
@@ -282,7 +282,7 @@ export default function OfferEditor() {
 
               <div className="flex flex-col gap-2 text-start">
                 <span className="text-sm leading-[1.7] font-semibold text-ink-text">
-                  أنواع الحالات
+                  {t('offerEditor.caseTypesLabel')}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {CASE_TYPES.map((type) => {
@@ -300,7 +300,7 @@ export default function OfferEditor() {
                             : 'border-hairline bg-surface text-ink-text hover:bg-hover-overlay'
                         }`}
                       >
-                        {type.label}
+                        {t(`caseType.${type.value}`)}
                       </button>
                     )
                   })}
@@ -326,7 +326,7 @@ export default function OfferEditor() {
               />
 
               <SelectField
-                label="المدينة"
+                label={t('register.city')}
                 value={city}
                 onChange={(e) => {
                   setCity(e.target.value)
@@ -335,10 +335,10 @@ export default function OfferEditor() {
                 error={fieldErrors.city}
                 disabled={saving || toggling}
               >
-                <option value="">اختر المدينة</option>
+                <option value="">{t('register.chooseCity')}</option>
                 {CITIES.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {item.label}
+                    {t(`city.${item.value}`)}
                   </option>
                 ))}
               </SelectField>
@@ -348,13 +348,13 @@ export default function OfferEditor() {
                   htmlFor={noteId}
                   className="text-sm leading-[1.7] font-semibold text-ink-text text-start"
                 >
-                  ملاحظة إضافية (اختياري)
+                  {t('offerEditor.noteLabel')}
                 </label>
                 <textarea
                   id={noteId}
                   maxLength={300}
                   disabled={saving || toggling}
-                  placeholder="مواعيدك المناسبة أو أي تفاصيل تحب توضحها"
+                  placeholder={t('offerEditor.notePlaceholder')}
                   value={note}
                   onChange={(e) => {
                     setNote(e.target.value)
@@ -404,7 +404,7 @@ export default function OfferEditor() {
                     loading={saving}
                     disabled={toggling || deleting}
                   >
-                    احفظ التعديلات
+                    {t('offerEditor.saveBtn')}
                   </Button>
                   <Button
                     type="button"
@@ -413,7 +413,9 @@ export default function OfferEditor() {
                     disabled={saving || deleting}
                     onClick={handleToggleActive}
                   >
-                    {existingOffer.active ? 'إيقاف العرض' : 'تفعيل العرض'}
+                    {existingOffer.active
+                      ? t('offerEditor.pauseBtn')
+                      : t('offerEditor.activateBtn')}
                   </Button>
                   <Button
                     type="button"
@@ -425,7 +427,7 @@ export default function OfferEditor() {
                     }}
                     className="text-danger hover:bg-danger-soft"
                   >
-                    امسح العرض
+                    {t('offerEditor.deleteBtn')}
                   </Button>
                 </div>
               ) : (
@@ -436,7 +438,7 @@ export default function OfferEditor() {
                     loading={saving}
                     className="w-full md:w-auto"
                   >
-                    انشر عرضي
+                    {t('offerEditor.publishBtn')}
                   </Button>
                 </div>
               )}
@@ -447,9 +449,9 @@ export default function OfferEditor() {
 
       <ConfirmSheet
         open={confirmDelete}
-        title="هتمسح العرض؟"
-        message="هيتم مسح عنوان العرض، أنواع الحالات، مناطق الخدمة، والمدينة المختارة ومش هيظهر للمرضى تاني."
-        confirmLabel="امسح العرض"
+        title={t('offerEditor.confirmDeleteTitle')}
+        message={t('offerEditor.confirmDeleteMsg')}
+        confirmLabel={t('offerEditor.deleteBtn')}
         confirmVariant="danger"
         loading={deleting}
         error={deleteError}

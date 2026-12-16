@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
+import { useLang } from '../i18n'
 import {
-  AI_LABELS,
   ANALYSIS_ENABLED,
   aiEnabled,
   aiStatus,
@@ -9,14 +9,12 @@ import {
   isTaskUnsupported,
   subscribeAiStatus,
 } from '../lib/ai'
-import { CASE_TYPES } from '../lib/constants'
 import AiBadge from './AiBadge'
 import AiButton from './AiButton'
 import AiMark from './AiMark'
 import AiProgress from './AiProgress'
 import Button from './Button'
 
-const CASE_TYPE_LABELS = new Map(CASE_TYPES.map((t) => [t.value, t.label]))
 const SLOW_DELAY_MS = 4000
 
 export default function CaseAnalysisCard({
@@ -27,6 +25,7 @@ export default function CaseAnalysisCard({
   initialAnalysis = null,
   onResult,
 }) {
+  const { t } = useLang()
   const [result, setResult] = useState(initialAnalysis)
   const [running, setRunning] = useState(false)
   const [slow, setSlow] = useState(false)
@@ -86,8 +85,8 @@ export default function CaseAnalysisCard({
       if (!res?.result) {
         setErrorMessage(
           res?.errorType === 'quota'
-            ? AI_LABELS.fallback.quota
-            : 'مش قادرين نحلّل الصورة دلوقتي.'
+            ? t('ai.fallbackQuota')
+            : t('ai.analysisError')
         )
         return
       }
@@ -115,7 +114,7 @@ export default function CaseAnalysisCard({
   const hasResult = isClear || isUnclear
   const issues = Array.isArray(result?.issues) ? result.issues : []
   const specialtyLabel = result?.caseType
-    ? CASE_TYPE_LABELS.get(result.caseType) || result.caseType
+    ? t(`caseType.${result.caseType}`)
     : ''
 
   return (
@@ -123,7 +122,7 @@ export default function CaseAnalysisCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <AiMark size={16} />
-          <h2 className="text-base font-bold text-ink-text">تحليل الصورة</h2>
+          <h2 className="text-base font-bold text-ink-text">{t('ai.analysisTitle')}</h2>
           {hasResult && <AiBadge />}
         </div>
 
@@ -134,7 +133,7 @@ export default function CaseAnalysisCard({
             onClick={handleClear}
             className="h-9 min-h-9 px-2 text-sm text-ink-text"
           >
-            امسح التحليل
+            {t('ai.clearAnalysis')}
           </Button>
         )}
       </div>
@@ -148,8 +147,8 @@ export default function CaseAnalysisCard({
           className="text-xs leading-[1.6] font-medium text-ink-muted"
         >
           {slow
-            ? `${AI_LABELS.analysisStatus} ${AI_LABELS.slowClause}`
-            : AI_LABELS.analysisStatus}
+            ? `${t('ai.analysisStatus')} ${t('ai.slowClause')}`
+            : t('ai.analysisStatus')}
         </p>
       )}
 
@@ -165,14 +164,14 @@ export default function CaseAnalysisCard({
       {isClear && (
         <div className="flex flex-col gap-3">
           {specialtyLabel && (
-            <span className="inline-flex h-6 w-fit items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
-              التخصص المقترح: {specialtyLabel}
+            <span className="inline-flex h-6 w-fit items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
+              {t('ai.analysisSpecialty', { label: specialtyLabel })}
             </span>
           )}
 
           {result.confidence === 'low' && (
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              الصورة مش مثالية، والتحليل ده تقديري.
+              {t('ai.analysisLowConfidence')}
             </p>
           )}
 
@@ -187,7 +186,7 @@ export default function CaseAnalysisCard({
           )}
 
           <p className="text-xs leading-[1.6] font-semibold text-ink-text">
-            اقتراح آلي، مش تشخيص. القرار للطبيب.
+            {t('ai.disclaimer')}
           </p>
         </div>
       )}
@@ -202,7 +201,7 @@ export default function CaseAnalysisCard({
               <Camera size={16} strokeWidth={1.75} />
             </span>
             <h3 className="text-sm font-semibold text-ink-text">
-              الصورة مش واضحة كفاية
+              {t('ai.analysisUnclearHeading')}
             </h3>
           </div>
 
@@ -211,7 +210,7 @@ export default function CaseAnalysisCard({
               {issues.map((issue) => (
                 <span
                   key={issue}
-                  className="rounded-pill border border-hairline px-3 py-0.5 text-xs text-ink-text"
+                  className="rounded-pill border border-hairline dark:border-hairline-strong px-3 py-0.5 text-xs text-ink-text"
                 >
                   {issue}
                 </span>
@@ -220,12 +219,12 @@ export default function CaseAnalysisCard({
           )}
 
           <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-            قرّب الكاميرا شوية، وصور في نور طبيعي. صورة أوضح معناها تحليل أدق.
+            {t('ai.analysisUnclearHint')}
           </p>
 
           <div>
             <AiButton
-              label="حلّل الصورة تاني"
+              label={t('ai.analysisRetryButton')}
               running={running}
               disabled={!aiAvail.available}
               onClick={handleAnalyze}
@@ -238,14 +237,14 @@ export default function CaseAnalysisCard({
         <div className="flex flex-col gap-2">
           <div>
             <AiButton
-              label={AI_LABELS.analysisButton}
+              label={t('ai.analysisButton')}
               running={running}
               disabled={!aiAvail.available}
               onClick={handleAnalyze}
             />
           </div>
           <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-            الصورة والوصف بيتبعتوا لخدمة تحليل خارجية لما تدوس الزرار.
+            {t('ai.analysisConsent')}
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { getLang } from '../i18n/index.js'
 import { normalizePlace } from './format.js'
 
 // City centres for every city in CITIES (src/lib/constants.js), from OpenStreetMap.
@@ -101,11 +102,12 @@ export function distanceKm(a, b) {
 }
 
 // Western digits, like every other number in the app.
-export function formatDistance(km) {
+export function formatDistance(km, lang = getLang()) {
   if (km === null || km === undefined || !Number.isFinite(km)) return ''
-  if (km < 1) return 'أقل من 1 كم'
-  if (km < 100) return `${Math.round(km)} كم`
-  return `${Math.round(km / 10) * 10} كم`
+  const isEn = lang === 'en'
+  if (km < 1) return isEn ? 'Less than 1 km' : 'أقل من 1 كم'
+  if (km < 100) return isEn ? `${Math.round(km)} km` : `${Math.round(km)} كم`
+  return isEn ? `${Math.round(km / 10) * 10} km` : `${Math.round(km / 10) * 10} كم`
 }
 
 export function isNear(km) {

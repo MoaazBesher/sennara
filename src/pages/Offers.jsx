@@ -7,6 +7,7 @@ import FormError from '../components/FormError'
 import OfferCard from '../components/OfferCard'
 import RequestFromOfferSheet from '../components/RequestFromOfferSheet'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { toArabicError } from '../lib/errors'
 import { cityEntry, formatDistance, isNear, pointOf } from '../lib/geo'
 import {
@@ -28,6 +29,7 @@ function dedupeOffersById(list) {
 
 export default function Offers() {
   const { profile, role } = useAuth()
+  const { lang, t } = useLang()
 
   const [offers, setOffers] = useState([])
   const [cursor, setCursor] = useState(null)
@@ -101,7 +103,7 @@ export default function Offers() {
   }, [sortedRows, viewerPoint])
 
   const nearestRow = sortedRows.length > 0 ? sortedRows[0] : null
-  const nearestDistance = formatDistance(nearestRow?.distanceKm)
+  const nearestDistance = formatDistance(nearestRow?.distanceKm, lang)
   const showOnlyNearest =
     Boolean(viewerPoint) &&
     sortedRows.length > 0 &&
@@ -115,7 +117,7 @@ export default function Offers() {
     <AppShell>
       <div className="flex flex-col gap-4">
         <h1 className="text-2xl leading-[1.35] font-bold text-ink-text text-start">
-          الطلبة المتاحين
+          {t('offers.title')}
         </h1>
 
         <FormError message={error} />
@@ -132,18 +134,19 @@ export default function Offers() {
               <Users size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink-text">
-              مفيش طلبة متاحين دلوقتي. أول ما حد ينشر عرضه هيظهر هنا.
+              {t('offers.empty')}
             </p>
             <Button variant="secondary" disabled>
-              رتبلي الأقرب
+              {t('offers.sortNearest')}
             </Button>
           </div>
         ) : showOnlyNearest ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm leading-[1.7] text-ink-muted text-start">
-              مفيش طلبة قريبين منك دلوقتي، أقرب حد{' '}
-              {nearestRow.offer.student?.name || 'طالب'} على بعد{' '}
-              {nearestDistance}.
+              {t('offers.nearestOnly', {
+                name: nearestRow.offer.student?.name || t('offerCard.defaultStudent'),
+                distance: nearestDistance,
+              })}
             </p>
             <OfferCard
               offer={nearestRow.offer}
@@ -170,7 +173,7 @@ export default function Offers() {
                   onClick={handleLoadMore}
                   className="w-full"
                 >
-                  عرض المزيد
+                  {t('common.showMore')}
                 </Button>
               </div>
             )}

@@ -1,13 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { CASE_TYPES } from '../lib/constants'
+import { useLang } from '../i18n'
 import { timeAgo } from '../lib/format'
 import CasePhotos from './CasePhotos'
 
 const STATUS_BADGES = {
-  open: { label: 'مفتوحة', className: 'bg-success-soft text-success' },
-  matched: { label: 'تم التطابق', className: 'border border-hairline text-ink-text' },
-  in_treatment: { label: 'تحت العلاج', className: 'bg-warning-soft text-warning' },
-  closed: { label: 'مغلقة', className: 'bg-skeleton text-ink-muted' },
+  open: { labelKey: 'status.open', className: 'border border-hairline dark:border-hairline-strong text-ink-text' },
+  matched: { labelKey: 'status.matched', className: 'bg-skeleton text-ink-text' },
+  in_treatment: { labelKey: 'status.in_treatment', className: 'bg-skeleton text-ink-text font-bold' },
+  closed: { labelKey: 'status.closed', className: 'text-ink-muted' },
 }
 
 export default function CaseCard({
@@ -17,10 +17,10 @@ export default function CaseCard({
   requestStatus = '',
 }) {
   const navigate = useNavigate()
+  const { lang, t } = useLang()
   const statusInfo = STATUS_BADGES[caseItem.status] || STATUS_BADGES.open
-  const caseTypeInfo = CASE_TYPES.find((t) => t.value === caseItem.caseType)
-  const caseTypeLabel = caseTypeInfo ? caseTypeInfo.label : caseItem.caseType
-  const metaText = `${caseItem.city} · ${caseItem.area} · ${timeAgo(caseItem.createdAt)}`
+  const caseTypeLabel = t(`caseType.${caseItem.caseType}`)
+  const metaText = `${t(`city.${caseItem.city}`)} · ${caseItem.area} · ${timeAgo(caseItem.createdAt, lang)}`
 
   const isRejected = requestStatus === 'rejected'
   const isBlocked = isRequested || isRejected
@@ -46,7 +46,7 @@ export default function CaseCard({
               />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink-text text-start">
-                  حالة مجهولة
+                  {t('caseCard.anonymous')}
                 </p>
                 <p className="truncate text-xs leading-[1.6] font-medium text-ink-muted text-start">
                   {metaText}
@@ -62,7 +62,7 @@ export default function CaseCard({
           <span
             className={`inline-flex h-6 shrink-0 items-center rounded-pill px-3 text-xs font-semibold ${statusInfo.className}`}
           >
-            {statusInfo.label}
+            {t(statusInfo.labelKey)}
           </span>
         </div>
 
@@ -81,7 +81,7 @@ export default function CaseCard({
         />
 
         <div className="flex items-center justify-between gap-2 pt-2">
-          <span className="inline-flex h-6 items-center rounded-pill border border-hairline px-3 text-xs font-semibold text-ink-text">
+          <span className="inline-flex h-6 items-center rounded-pill border border-hairline dark:border-hairline-strong px-3 text-xs font-semibold text-ink-text">
             {caseTypeLabel}
           </span>
 
@@ -96,7 +96,11 @@ export default function CaseCard({
                   : 'bg-ink text-canvas hover:bg-cta-hover disabled:opacity-50'
               }`}
             >
-              {isRejected ? 'اترفض' : isRequested ? 'تم الطلب' : 'اطلب الحالة'}
+              {isRejected
+                ? t('caseCard.rejected')
+                : isRequested
+                  ? t('caseCard.requested')
+                  : t('caseCard.request')}
             </button>
           )}
         </div>

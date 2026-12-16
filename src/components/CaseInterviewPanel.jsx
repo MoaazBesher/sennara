@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '../i18n'
 import {
-  AI_LABELS,
   ANALYSIS_ENABLED,
   aiEnabled,
   aiStatus,
@@ -17,16 +17,6 @@ import TextField from './TextField'
 const THINKING_DELAY_MS = 1500
 const MAX_QUESTIONS = 4
 
-function interviewErrorMessage(errorType) {
-  if (errorType === 'quota') {
-    return 'الخدمة مشغولة دلوقتي. جرّب تاني بعد دقيقة.'
-  }
-  if (errorType === 'timeout') {
-    return AI_LABELS.fallback.timeout
-  }
-  return 'مش قادرين نكمل الحوار دلوقتي. اكتب الوصف بنفسك.'
-}
-
 export default function CaseInterviewPanel({
   caseType = '',
   city = '',
@@ -35,6 +25,7 @@ export default function CaseInterviewPanel({
   onInterviewChange,
   onApplyDescription,
 }) {
+  const { t } = useLang()
   const [answer, setAnswer] = useState('')
   const [draft, setDraft] = useState('')
   const [active, setActive] = useState(false)
@@ -101,7 +92,13 @@ export default function CaseInterviewPanel({
       }
 
       if (res.errorType) {
-        setErrorMessage(interviewErrorMessage(res.errorType))
+        setErrorMessage(
+          res.errorType === 'quota'
+            ? t('ai.interviewQuota')
+            : res.errorType === 'timeout'
+              ? t('ai.fallbackTimeout')
+              : t('ai.interviewError')
+        )
         return
       }
 
@@ -166,12 +163,12 @@ export default function CaseInterviewPanel({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AiMark size={16} />
-          <h2 className="text-sm font-bold text-ink-text">مساعد كتابة الوصف</h2>
+          <h2 className="text-sm font-bold text-ink-text">{t('ai.interviewTitle')}</h2>
         </div>
 
         {isConversationOpen && currentQuestion && (
           <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-            سؤال {questionNumber} من {MAX_QUESTIONS}
+            {t('ai.interviewCounter', { n: questionNumber, max: MAX_QUESTIONS })}
           </span>
         )}
       </div>
@@ -179,26 +176,26 @@ export default function CaseInterviewPanel({
       {draft ? (
         <div className="flex flex-col gap-3 rounded-xl border border-hairline bg-canvas p-4">
           <div>
-            <AiBadge label="مكتوب بالذكاء الاصطناعي" />
+            <AiBadge label={t('ai.interviewDraftBadge')} />
           </div>
 
           <p className="text-base leading-[1.7] text-ink-text">{draft}</p>
 
           <div className="flex flex-col gap-1">
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              راجعه وعدّله زي ما تحب.
+              {t('ai.interviewDraftReview')}
             </p>
             <p className="text-xs leading-[1.6] font-semibold text-ink-text">
-              اقتراح آلي، مش تشخيص. القرار للطبيب.
+              {t('ai.disclaimer')}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button variant="primary" onClick={handleUseDraft}>
-              استخدم الوصف
+              {t('ai.interviewUseDraft')}
             </Button>
             <Button variant="ghost" onClick={handleContinueMyself}>
-              كمّل بنفسي
+              {t('ai.interviewContinueSelf')}
             </Button>
           </div>
         </div>
@@ -224,10 +221,10 @@ export default function CaseInterviewPanel({
           )}
 
           <TextField
-            label="إجابتك"
+            label={t('ai.interviewAnswerLabel')}
             value={answer}
             disabled={running}
-            placeholder="اكتب إجابة قصيرة"
+            placeholder={t('ai.interviewAnswerPlaceholder')}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -239,13 +236,13 @@ export default function CaseInterviewPanel({
 
           {userAnswers.length === 0 && (
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              كلامك بيبعت لخدمة تحليل خارجية لما تدوس التالي.
+              {t('ai.interviewConsent')}
             </p>
           )}
 
           <div className="flex flex-wrap items-center gap-2">
             <AiButton
-              label="التالي"
+              label={t('ai.interviewNext')}
               running={thinking}
               disabled={running || !answer.trim() || !caseType || !aiAvail.available}
               onClick={handleNext}
@@ -255,19 +252,19 @@ export default function CaseInterviewPanel({
       ) : (
         <div className="flex flex-col gap-2">
           <p className="text-sm leading-[1.7] text-ink-text">
-            هنسألك كام سؤال سريع ونكتبلك وصف جاهز للحالة.
+            {t('ai.interviewIdle')}
           </p>
           <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-            كلامك بيبعت لخدمة تحليل خارجية لما تدوس التالي.
+            {t('ai.interviewConsent')}
           </p>
           {!caseType && (
             <p className="text-xs leading-[1.6] font-medium text-ink-muted">
-              اختر نوع الحالة الأول عشان تبدأ.
+              {t('ai.interviewPickType')}
             </p>
           )}
           <div className="pt-1">
             <AiButton
-              label="ابدأ الحوار"
+              label={t('ai.interviewStart')}
               running={thinking}
               disabled={running || !caseType || !aiAvail.available}
               onClick={handleStart}

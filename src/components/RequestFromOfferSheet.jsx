@@ -1,15 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { listMyCases } from '../lib/cases'
-import { CASE_TYPES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
 import { openRequestFromOffer } from '../lib/requests'
 import Button from './Button'
 import FormError from './FormError'
 import Spinner from './Spinner'
-
-const CASE_TYPE_LABELS = new Map(CASE_TYPES.map((t) => [t.value, t.label]))
 
 export default function RequestFromOfferSheet({
   open,
@@ -19,6 +17,7 @@ export default function RequestFromOfferSheet({
 }) {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { t } = useLang()
   const dialogRef = useRef(null)
   const previousFocusRef = useRef(null)
   const messageId = useId()
@@ -153,7 +152,7 @@ export default function RequestFromOfferSheet({
       })
       onClose()
       navigate(`/cases/${selectedCase.id}`, {
-        state: { toast: 'الطلب اتبعت. اقبله من صفحة الحالة.' },
+        state: { toast: t('offerSheet.toastSent') },
       })
     } catch (err) {
       setError(toArabicError(err))
@@ -182,7 +181,7 @@ export default function RequestFromOfferSheet({
           id="request-from-offer-title"
           className="text-lg leading-[1.5] font-semibold text-ink-text"
         >
-          طلب من {student.name || 'الطالب'}
+          {t('offerSheet.title', { name: student.name || t('offerSheet.defaultStudent') })}
         </h2>
 
         {loadingCases ? (
@@ -192,7 +191,7 @@ export default function RequestFromOfferSheet({
         ) : openCases.length === 0 ? (
           <div className="mt-4 flex flex-col gap-4">
             <p className="text-sm leading-[1.7] text-ink-text">
-              محتاج تنشر حالة الأول عشان تبعت طلب.
+              {t('offerSheet.noOpenCases')}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
               <Button
@@ -203,27 +202,27 @@ export default function RequestFromOfferSheet({
                 }}
                 className="w-full sm:w-auto"
               >
-                انشر حالة
+                {t('offerSheet.postCase')}
               </Button>
               <Button
                 variant="secondary"
                 onClick={onClose}
                 className="w-full sm:w-auto"
               >
-                إلغاء
+                {t('common.cancel')}
               </Button>
             </div>
           </div>
         ) : step === 1 ? (
           <div className="mt-4 flex flex-col gap-4">
             <p className="text-sm leading-[1.7] font-semibold text-ink-text">
-              اختار الحالة المفتوحة
+              {t('offerSheet.chooseCase')}
             </p>
 
             <div className="flex max-h-60 flex-col gap-2 overflow-y-auto">
               {openCases.map((c) => {
                 const selected = c.id === selectedCaseId
-                const typeLabel = CASE_TYPE_LABELS.get(c.caseType) || c.caseType
+                const typeLabel = t(`caseType.${c.caseType}`)
                 return (
                   <button
                     key={c.id}
@@ -240,7 +239,7 @@ export default function RequestFromOfferSheet({
                       {c.title}
                     </span>
                     <span className="text-xs leading-[1.6] font-medium text-ink-muted">
-                      {typeLabel} · {c.city}
+                      {typeLabel} · {t(`city.${c.city}`)}
                     </span>
                   </button>
                 )
@@ -259,14 +258,14 @@ export default function RequestFromOfferSheet({
                 }}
                 className="w-full sm:w-auto"
               >
-                التالي
+                {t('offerSheet.next')}
               </Button>
               <Button
                 variant="secondary"
                 onClick={onClose}
                 className="w-full sm:w-auto"
               >
-                إلغاء
+                {t('common.cancel')}
               </Button>
             </div>
           </div>
@@ -277,7 +276,7 @@ export default function RequestFromOfferSheet({
                 htmlFor={messageId}
                 className="text-sm leading-[1.7] font-semibold text-ink-text"
               >
-                رسالة للطالب (اختياري)
+                {t('offerSheet.messageLabel')}
               </label>
               <textarea
                 id={messageId}
@@ -285,7 +284,7 @@ export default function RequestFromOfferSheet({
                 disabled={sending}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="اكتب أي تفاصيل تساعد الطالب"
+                placeholder={t('offerSheet.messagePlaceholder')}
                 className="min-h-[120px] w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-3 text-base leading-[1.7] text-ink-text text-start placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus:border-hairline-strong focus:ring-2 focus:ring-focus/20 focus:outline-none disabled:bg-skeleton disabled:text-ink-muted"
               />
               <p className="text-xs leading-[1.6] font-medium text-ink-muted text-end">
@@ -302,7 +301,7 @@ export default function RequestFromOfferSheet({
                 loading={sending}
                 className="w-full sm:w-auto"
               >
-                ابعت الطلب
+                {t('offerSheet.send')}
               </Button>
               <Button
                 type="button"
@@ -314,7 +313,7 @@ export default function RequestFromOfferSheet({
                 }}
                 className="w-full sm:w-auto"
               >
-                رجوع
+                {t('common.back')}
               </Button>
             </div>
           </form>

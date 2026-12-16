@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell'
 import ChatListItem from '../components/ChatListItem'
 import FormError from '../components/FormError'
 import { useAuth } from '../context/AuthContext'
+import { useLang } from '../i18n'
 import { listMyChats } from '../lib/chat'
 import { toArabicError } from '../lib/errors'
 import { getCaseById } from '../lib/requests'
@@ -30,6 +31,7 @@ function isChatUnread(chat, currentUid) {
 
 export default function Chats() {
   const { user, role } = useAuth()
+  const { t } = useLang()
   const [chats, setChats] = useState([])
   const [caseTitles, setCaseTitles] = useState({})
   const [loading, setLoading] = useState(true)
@@ -81,13 +83,13 @@ export default function Chats() {
   }, [user?.uid])
 
   const emptyPath = role === 'student' ? '/cases' : '/dashboard'
-  const emptyCta = role === 'student' ? 'شوف الحالات' : 'حالاتي'
+  const emptyCta = role === 'student' ? t('chats.emptyStudentCta') : t('chats.emptyPatientCta')
 
   return (
     <AppShell>
       <div className="flex flex-col gap-4 text-start">
         <h1 className="text-2xl leading-[1.4] font-bold text-ink-text">
-          محادثاتي
+          {t('chats.title')}
         </h1>
 
         <FormError message={error} />
@@ -115,7 +117,7 @@ export default function Chats() {
               <MessageSquare size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink-text">
-              لسه مفيش محادثات. المحادثة بتفتح لما المريض يقبل طالب.
+              {t('chats.empty')}
             </p>
             <Link
               to={emptyPath}

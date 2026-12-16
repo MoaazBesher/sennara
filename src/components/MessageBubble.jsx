@@ -31,7 +31,7 @@ export default function MessageBubble({ message, isMine }) {
         </p>
         {timeText && (
           <p
-            className={`mt-1 text-[11px] leading-[1.2] ${
+            className={`mt-1 text-xs leading-[1.2] ${
               isMine ? 'text-canvas/70' : 'text-ink-muted'
             }`}
           >

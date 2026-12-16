@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { AI_LABELS } from '../lib/ai'
+import { useLang } from '../i18n'
 
 export default function AiButton({
   label,
@@ -8,6 +8,7 @@ export default function AiButton({
   title,
   onClick,
 }) {
+  const { t } = useLang()
   return (
     <button
       type="button"
@@ -32,7 +33,7 @@ export default function AiButton({
             running ? '' : 'opacity-0'
           }`}
         >
-          {AI_LABELS.running}
+          {t('ai.running')}
         </span>
       </span>
     </button>

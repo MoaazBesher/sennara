@@ -1,4 +1,7 @@
-export default function CasePhotos({ photos, title, variant = 'card' }) {
+import { useLang } from '../i18n'
+
+export default function CasePhotos({ photos, title }) {
+  const { t } = useLang()
   const validPhotos = (Array.isArray(photos) ? photos : []).filter(
     (p) => typeof p?.data === 'string' && p.data.length > 0
   )
@@ -7,33 +10,12 @@ export default function CasePhotos({ photos, title, variant = 'card' }) {
     return null
   }
 
-  if (variant === 'detail') {
-    return (
-      <div className="flex flex-col gap-2">
-        {validPhotos.slice(0, 2).map((photo, idx) => (
-          <div
-            key={idx}
-            className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-skeleton"
-          >
-            <img
-              src={photo.data}
-              alt={`${title} - صورة ${idx + 1}`}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
-          </div>
-        ))}
-      </div>
-    )
-  }
-
   if (validPhotos.length === 1) {
     return (
       <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-skeleton">
         <img
           src={validPhotos[0].data}
-          alt={`${title} - صورة 1`}
+          alt={t('photos.caseAlt', { title, index: 1 })}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"
@@ -51,7 +33,7 @@ export default function CasePhotos({ photos, title, variant = 'card' }) {
         >
           <img
             src={photo.data}
-            alt={`${title} - صورة ${idx + 1}`}
+            alt={t('photos.caseAlt', { title, index: idx + 1 })}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover"

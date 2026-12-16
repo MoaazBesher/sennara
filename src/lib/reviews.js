@@ -33,7 +33,22 @@ export function buildReviewByline({ patientName, caseId, revealed }) {
   return suffix ? `مريض ${suffix}` : 'مريض'
 }
 
-export function resolveReviewByline(review) {
+export function resolveReviewByline(review, caseItem = null) {
+  const caseId = caseItem?.id || review?.caseId || review?.id || ''
+  if (caseItem) {
+    if (caseItem.contactRevealed === true) {
+      const candidate = String(review?.patientLabel || '').trim()
+      if (candidate && !/^مريض(\s|$)/.test(candidate) && !candidate.includes('.')) {
+        return candidate.split(/\s+/)[0].slice(0, 40)
+      }
+    }
+    return buildReviewByline({
+      patientName: '',
+      caseId,
+      revealed: false,
+    })
+  }
+
   const stored = String(review?.patientLabel || '').trim()
   if (/^مريض [A-Z0-9]{3}$/.test(stored)) {
     return stored
@@ -48,7 +63,7 @@ export function resolveReviewByline(review) {
   }
   return buildReviewByline({
     patientName: '',
-    caseId: review?.caseId || review?.id || '',
+    caseId,
     revealed: false,
   })
 }

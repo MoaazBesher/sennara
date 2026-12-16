@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
+import { useLang } from '../i18n'
 import { timeAgo } from '../lib/format'
 
 export default function ChatListItem({ chat, currentUid, caseTitle, isUnread }) {
+  const { lang, t } = useLang()
   const otherId =
     Array.isArray(chat.participants) &&
     chat.participants.find((pid) => pid !== currentUid)
   const otherName =
-    (otherId && chat.participantNames?.[otherId]) || 'مستخدم'
+    (otherId && chat.participantNames?.[otherId]) || t('chats.defaultOther')
   const hasPreview = Boolean(chat.lastMessage)
 
   return (
@@ -21,7 +23,7 @@ export default function ChatListItem({ chat, currentUid, caseTitle, isUnread }) 
               {otherName}
             </h2>
             <span className="shrink-0 text-xs leading-[1.6] font-medium text-ink-muted">
-              {timeAgo(chat.lastMessageAt)}
+              {timeAgo(chat.lastMessageAt, lang)}
             </span>
           </div>
 
@@ -37,12 +39,12 @@ export default function ChatListItem({ chat, currentUid, caseTitle, isUnread }) 
                 hasPreview ? 'text-ink-text' : 'text-ink-muted'
               }`}
             >
-              {hasPreview ? chat.lastMessage : 'ابدأ المحادثة'}
+              {hasPreview ? chat.lastMessage : t('chats.startChat')}
             </p>
 
             {isUnread && (
               <span
-                aria-label="رسائل غير مقروءة"
+                aria-label={t('chats.unreadLabel')}
                 className="h-2 w-2 shrink-0 rounded-full bg-ink"
               />
             )}

@@ -3,12 +3,13 @@ const VALID_THEMES = new Set(['light', 'dark', 'system'])
 
 let mediaQuery = null
 let mediaListener = null
+const listeners = new Set()
 
 function normalizeTheme(value) {
   return VALID_THEMES.has(value) ? value : 'system'
 }
 
-function resolveIsDark(theme) {
+export function resolveIsDark(theme) {
   if (theme === 'dark') return true
   if (theme === 'light') return false
   return Boolean(
@@ -23,6 +24,11 @@ function applyClasses(isDark) {
   const root = document.documentElement
   root.classList.toggle('dark', isDark)
   root.style.colorScheme = isDark ? 'dark' : 'light'
+}
+
+function notifyListeners(theme) {
+  const dark = resolveIsDark(theme)
+  listeners.forEach((fn) => fn(theme, dark))
 }
 
 function detachSystemListener() {
@@ -54,9 +60,11 @@ export function applyTheme(value) {
     mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     mediaListener = (e) => {
       applyClasses(e.matches)
+      notifyListeners('system')
     }
     mediaQuery.addEventListener('change', mediaListener)
   }
+  notifyListeners(theme)
 }
 
 export function setTheme(value) {
@@ -67,4 +75,11 @@ export function setTheme(value) {
     // ignore storage errors
   }
   applyTheme(theme)
+}
+
+export function subscribeTheme(listener) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
