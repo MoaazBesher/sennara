@@ -37,3 +37,57 @@
   body { background: var(--color-canvas); color: var(--color-body); }
   h1, h2, h3, h4 { color: var(--color-ink); }
 }
+
+@keyframes ai-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ai-bar {
+  from {
+    transform: scaleX(0.15);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ai-rise > :nth-child(-n+5) {
+  animation: ai-rise 220ms ease-out both;
+}
+
+.ai-rise > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.ai-rise > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.ai-rise > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.ai-rise > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.ai-progress-bar {
+  animation: ai-bar 900ms ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-rise > :nth-child(-n+5) {
+    animation: none;
+  }
+  .ai-progress-bar {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

@@ -1,4 +1,5 @@
 import { timeAgo } from '../lib/format'
+import { resolveReviewByline } from '../lib/reviews'
 import Button from './Button'
 import StarRating from './StarRating'
 
@@ -21,7 +22,7 @@ export default function ReviewList({
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-ink">
-              {review.patientLabel}
+              {resolveReviewByline(review)}
             </span>
             <span className="text-xs leading-[1.6] font-medium text-muted">
               {timeAgo(review.createdAt)}

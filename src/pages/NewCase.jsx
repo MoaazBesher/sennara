@@ -1,15 +1,25 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import Button from '../components/Button'
+import CaseAnalysisCard from '../components/CaseAnalysisCard'
+import CaseInterviewPanel from '../components/CaseInterviewPanel'
 import FormError from '../components/FormError'
 import PhotoPicker from '../components/PhotoPicker'
 import SelectField from '../components/SelectField'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
+import { ANALYSIS_ENABLED } from '../lib/ai'
+import { saveCaseAnalysis } from '../lib/analysis'
+import {
+  clearCaseDraft,
+  loadCaseDraft,
+  saveCaseDraft,
+} from '../lib/caseDraft'
 import { createCase } from '../lib/cases'
 import { CASE_TYPES, CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
+import { mapsUrl, roundPoint } from '../lib/geo'
 
 export default function NewCase() {
   const navigate = useNavigate()
@@ -17,24 +27,75 @@ export default function NewCase() {
   const descId = useId()
   const descMessageId = `${descId}-message`
 
-  const [caseType, setCaseType] = useState('')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [initialDraft] = useState(() => loadCaseDraft(user?.uid))
+  const [caseType, setCaseType] = useState(initialDraft?.caseType || '')
+  const [title, setTitle] = useState(initialDraft?.title || '')
+  const [description, setDescription] = useState(
+    initialDraft?.description || ''
+  )
+  const [interview, setInterview] = useState(
+    Array.isArray(initialDraft?.interview) ? initialDraft.interview : []
+  )
   const [photos, setPhotos] = useState([])
+  const [analysisResult, setAnalysisResult] = useState(
+    initialDraft?.analysis || null
+  )
   const [compressingPhotos, setCompressingPhotos] = useState(false)
-  const [city, setCity] = useState(profile?.city || '')
-  const [area, setArea] = useState('')
+  const [city, setCity] = useState(initialDraft?.city || profile?.city || '')
+  const [area, setArea] = useState(initialDraft?.area || '')
+  const [geo, setGeo] = useState(null)
+  const [locating, setLocating] = useState(false)
   const [revealContact, setRevealContact] = useState(false)
 
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const draftLoadedRef = useRef(Boolean(user?.uid))
 
   useEffect(() => {
     if (!city && profile?.city) {
       setCity(profile.city)
     }
   }, [profile?.city, city])
+
+  useEffect(() => {
+    if (!user?.uid) return
+    if (!draftLoadedRef.current) {
+      draftLoadedRef.current = true
+      const loaded = loadCaseDraft(user.uid)
+      if (loaded) {
+        setCaseType(loaded.caseType)
+        setTitle(loaded.title)
+        setDescription(loaded.description)
+        setInterview(loaded.interview)
+        setAnalysisResult(loaded.analysis)
+        if (loaded.city) setCity(loaded.city)
+        setArea(loaded.area)
+      }
+      return
+    }
+    const timer = setTimeout(() => {
+      saveCaseDraft(user.uid, {
+        title,
+        description,
+        caseType,
+        city,
+        area,
+        interview,
+        analysis: analysisResult,
+      })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [
+    user?.uid,
+    title,
+    description,
+    caseType,
+    city,
+    area,
+    interview,
+    analysisResult,
+  ])
 
   function validate() {
     const errors = {}
@@ -82,7 +143,7 @@ export default function NewCase() {
 
     setSubmitting(true)
     try {
-      await createCase({
+      const newCaseId = await createCase({
         patientId: user.uid,
         caseType,
         title: title.trim(),
@@ -90,10 +151,21 @@ export default function NewCase() {
         photos,
         city,
         area: area.trim(),
+        geo,
         revealContact,
         patientName: profile?.name || '',
         patientPhone: profile?.phone || '',
       })
+      clearCaseDraft(user.uid)
+      if (ANALYSIS_ENABLED && analysisResult) {
+        try {
+          await saveCaseAnalysis(newCaseId, analysisResult)
+        } catch (analysisErr) {
+          if (import.meta.env.DEV) {
+            console.error('Failed to save case analysis:', analysisErr)
+          }
+        }
+      }
       navigate('/dashboard', { replace: true })
     } catch (err) {
       if (import.meta.env.DEV) {
@@ -104,6 +176,29 @@ export default function NewCase() {
       setSubmitting(false)
     }
   }
+
+  function handleLocate() {
+    if (locating || !navigator.geolocation) return
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const rounded = roundPoint({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        })
+        if (rounded) {
+          setGeo(rounded)
+        }
+        setLocating(false)
+      },
+      () => {
+        setLocating(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    )
+  }
+
+  const geoMapHref = geo ? mapsUrl(geo) : null
 
   return (
     <AppShell>
@@ -199,12 +294,36 @@ export default function NewCase() {
             </div>
           </div>
 
+          {ANALYSIS_ENABLED && (
+            <CaseInterviewPanel
+              caseType={caseType}
+              city={city}
+              area={area}
+              interview={interview}
+              onInterviewChange={setInterview}
+              onApplyDescription={setDescription}
+            />
+          )}
+
           <PhotoPicker
             photos={photos}
-            onChange={setPhotos}
+            onChange={(next) => {
+              setPhotos(next)
+              if (next.length === 0) setAnalysisResult(null)
+            }}
             onCompressingChange={setCompressingPhotos}
             disabled={submitting}
           />
+
+          {ANALYSIS_ENABLED && photos.length > 0 && (
+            <CaseAnalysisCard
+              photo={photos[0].data}
+              description={description}
+              caseType={caseType}
+              initialAnalysis={analysisResult}
+              onResult={setAnalysisResult}
+            />
+          )}
 
           <SelectField
             label="المدينة"
@@ -232,6 +351,33 @@ export default function NewCase() {
             error={fieldErrors.area}
             disabled={submitting}
           />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              loading={locating}
+              disabled={submitting}
+              onClick={handleLocate}
+            >
+              استخدم موقعي
+            </Button>
+            {geo && (
+              <div className="flex flex-wrap items-center gap-2 text-xs leading-[1.6] font-medium text-muted">
+                <span>تم تحديد موقعك</span>
+                {geoMapHref && (
+                  <a
+                    href={geoMapHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                  >
+                    شوف على الخريطة
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="flex flex-col gap-1 rounded-xl border border-line bg-canvas p-4 text-start">
             <div className="flex items-center justify-between gap-4">

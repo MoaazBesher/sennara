@@ -16,16 +16,50 @@ function toMillis(ts) {
   return new Date(ts).getTime() || 0
 }
 
+export function buildReviewByline({ patientName, caseId, revealed }) {
+  if (revealed) {
+    const first = String(patientName || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)[0]
+    if (first) {
+      return first.slice(0, 40)
+    }
+  }
+  const suffix = String(caseId || '')
+    .trim()
+    .slice(-3)
+    .toUpperCase()
+  return suffix ? `مريض ${suffix}` : 'مريض'
+}
+
+export function resolveReviewByline(review) {
+  const stored = String(review?.patientLabel || '').trim()
+  if (/^مريض [A-Z0-9]{3}$/.test(stored)) {
+    return stored
+  }
+  if (
+    stored &&
+    stored !== 'مريض' &&
+    !stored.includes(' ') &&
+    !stored.includes('.')
+  ) {
+    return stored
+  }
+  return buildReviewByline({
+    patientName: '',
+    caseId: review?.caseId || review?.id || '',
+    revealed: false,
+  })
+}
+
 export function maskPatientName(fullName) {
   const parts = String(fullName || '')
     .trim()
     .split(/\s+/)
     .filter(Boolean)
   if (parts.length === 0) return 'مريض'
-  if (parts.length === 1) return parts[0].slice(0, 40)
-  const first = parts[0]
-  const lastInitial = parts[parts.length - 1].charAt(0)
-  return `${first} ${lastInitial}.`.slice(0, 40)
+  return parts[0].slice(0, 40)
 }
 
 export async function listPatientReviews(patientId) {
@@ -66,7 +100,6 @@ export async function submitCaseReview({
   const caseRef = doc(db, 'cases', caseId)
   const numericRating = Number(rating)
   const trimmedComment = String(comment || '').trim().slice(0, 400)
-  const patientLabel = maskPatientName(patientName)
 
   return runTransaction(db, async (tx) => {
     let existingReview = null
@@ -114,6 +147,12 @@ export async function submitCaseReview({
     const nextCount = currentCount + 1
     const nextSum = currentSum + numericRating
     const nextAvg = Math.round((nextSum / nextCount) * 100) / 100
+
+    const patientLabel = buildReviewByline({
+      patientName,
+      caseId,
+      revealed: caseData.contactRevealed === true,
+    })
 
     const reviewDoc = {
       caseId,

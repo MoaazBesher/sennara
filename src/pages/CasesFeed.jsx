@@ -1,32 +1,60 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MapPin, Search } from 'lucide-react'
+import { Search, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import AiBadge from '../components/AiBadge'
+import AiButton from '../components/AiButton'
+import AiProgress from '../components/AiProgress'
 import AppShell from '../components/AppShell'
 import Button from '../components/Button'
 import CaseCard from '../components/CaseCard'
 import CaseCardSkeleton from '../components/CaseCardSkeleton'
 import FormError from '../components/FormError'
 import SelectField from '../components/SelectField'
-import Spinner from '../components/Spinner'
 import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
-import { aiEnabled, isTaskUnsupported, rankWithAI } from '../lib/ai'
+import {
+  AI_LABELS,
+  aiEnabled,
+  aiFallbackMessage,
+  aiStatus,
+  applyAiOrder,
+  isTaskUnsupported,
+  rankWithAI,
+  subscribeAiStatus,
+} from '../lib/ai'
 import { listOpenCases } from '../lib/cases'
 import { CASE_TYPES, CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
-import { caseInAreas } from '../lib/format'
-import { MIN_MATCH_SCORE, rankCases, scoreCase } from '../lib/match'
+import { formatDistance } from '../lib/geo'
+import {
+  MIN_MATCH_SCORE,
+  hasNearby,
+  nearestRow,
+  rankWithMatch,
+  scoreCase,
+} from '../lib/match'
 import { listStudentRequests } from '../lib/requests'
 
 const LOCAL_TOP_COUNT = 3
 const AI_TOP_COUNT = 5
 const AI_CANDIDATE_LIMIT = 8
+const SLOW_DELAY_MS = 4000
+
+function dedupeCasesById(list) {
+  const seen = new Set()
+  const unique = []
+  for (const item of list) {
+    const id = String(item?.id || '')
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    unique.push(item)
+  }
+  return unique
+}
 
 export default function CasesFeed() {
-  const { user, profile, studentProfile } = useAuth()
+  const { user, profile, studentProfile, role } = useAuth()
   const studentData = studentProfile || profile
-  const serviceAreas = studentData?.serviceAreas
-  const hasAreas = Array.isArray(serviceAreas) && serviceAreas.length > 0
 
   const [cases, setCases] = useState([])
   const [requestStatusByCase, setRequestStatusByCase] = useState({})
@@ -43,10 +71,23 @@ export default function CasesFeed() {
   const [debouncedSearch, setDebouncedSearch] = useState('')
 
   const [aiLoading, setAiLoading] = useState(false)
-  const [aiResult, setAiResult] = useState(null)
-  const [aiFallback, setAiFallback] = useState(false)
+  const [aiSlow, setAiSlow] = useState(false)
+  const [aiResultByTab, setAiResultByTab] = useState({ matched: null, all: null })
+  const [aiFallbackByTab, setAiFallbackByTab] = useState({ matched: '', all: '' })
+  const [aiAvail, setAiAvail] = useState(() => aiStatus())
+  const slowTimerRef = useRef(null)
 
-  const nowRef = useRef(Date.now())
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    return subscribeAiStatus(setAiAvail)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (slowTimerRef.current) clearTimeout(slowTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -61,14 +102,14 @@ export default function CasesFeed() {
     async function loadInitial() {
       setLoading(true)
       setError('')
-      nowRef.current = Date.now()
+      setNow(Date.now())
       try {
         const [res, myReqs] = await Promise.all([
           listOpenCases(null),
           user?.uid ? listStudentRequests(user.uid) : Promise.resolve([]),
         ])
         if (!cancelled) {
-          setCases(res.items)
+          setCases(dedupeCasesById(res.items))
           setCursor(res.lastDoc)
           setHasMore(res.hasMore)
           // Track active (pending/accepted) and rejected requests separately so rejected cases show اترفض instead of تم الطلب.
@@ -110,7 +151,7 @@ export default function CasesFeed() {
     setError('')
     try {
       const res = await listOpenCases(cursor)
-      setCases((prev) => [...prev, ...res.items])
+      setCases((prev) => dedupeCasesById([...prev, ...res.items]))
       setCursor(res.lastDoc)
       setHasMore(res.hasMore)
     } catch (err) {
@@ -132,7 +173,7 @@ export default function CasesFeed() {
 
   const isFiltered = Boolean(selectedType || selectedCity || debouncedSearch)
 
-  // Filters, search, and the area filter all run on the loaded set on the client:
+  // Filters and search run on the loaded set on the client:
   // Firestore has no full-text search, and this keeps every filter consistent with
   // what the student can actually see.
   const baseFiltered = useMemo(() => {
@@ -158,60 +199,106 @@ export default function CasesFeed() {
     })
   }, [cases, selectedType, selectedCity, debouncedSearch])
 
-  // Ranking applies to the page that is loaded, not to the whole collection.
-  const rankedAreaCases = useMemo(() => {
-    if (!hasAreas) return []
-    const areaMatched = baseFiltered.filter((item) =>
-      caseInAreas(item, serviceAreas)
-    )
-    return rankCases(areaMatched, studentData, nowRef.current)
-  }, [baseFiltered, hasAreas, serviceAreas, studentData])
+  // Ranking only sees the page that is loaded, not the whole collection.
+  const rankedRows = useMemo(
+    () => rankWithMatch(baseFiltered, studentData, now, profile?.city),
+    [baseFiltered, studentData, now, profile?.city]
+  )
 
-  const { topCases, restCases } = useMemo(() => {
-    if (aiResult) {
-      const byId = new Map(rankedAreaCases.map((c) => [String(c.id), c]))
-      const ordered = aiResult.order.map((id) => byId.get(id)).filter(Boolean)
-      const remaining = rankedAreaCases.filter(
-        (c) => !aiResult.order.includes(String(c.id))
-      )
-      const combined = [...ordered, ...remaining]
+  const nearby = useMemo(() => hasNearby(rankedRows), [rankedRows])
+  const nearest = useMemo(() => nearestRow(rankedRows), [rankedRows])
+
+  const matchedAiResult = aiResultByTab.matched
+  const allAiResult = aiResultByTab.all
+
+  const { topRows, restRows } = useMemo(() => {
+    if (rankedRows.length === 0) {
+      return { topRows: [], restRows: [] }
+    }
+    if (!nearby) {
+      return { topRows: nearest ? [nearest] : [], restRows: [] }
+    }
+    if (matchedAiResult) {
+      const combined = applyAiOrder(rankedRows, matchedAiResult.order)
       return {
-        topCases: combined.slice(0, AI_TOP_COUNT),
-        restCases: combined.slice(AI_TOP_COUNT),
+        topRows: combined.slice(0, AI_TOP_COUNT),
+        restRows: combined.slice(AI_TOP_COUNT),
       }
     }
 
-    const eligibleTop = rankedAreaCases
-      .filter(
-        (c) =>
-          scoreCase(c, studentData, nowRef.current).score >= MIN_MATCH_SCORE
-      )
+    const eligibleTop = rankedRows
+      .filter((r) => r.match.score >= MIN_MATCH_SCORE)
       .slice(0, LOCAL_TOP_COUNT)
-    const topIds = new Set(eligibleTop.map((c) => c.id))
+    const topIds = new Set(eligibleTop.map((r) => String(r.caseItem.id)))
     return {
-      topCases: eligibleTop,
-      restCases: rankedAreaCases.filter((c) => !topIds.has(c.id)),
+      topRows: eligibleTop,
+      restRows: rankedRows.filter((r) => !topIds.has(String(r.caseItem.id))),
     }
-  }, [rankedAreaCases, studentData, aiResult])
+  }, [rankedRows, nearby, nearest, matchedAiResult])
+
+  const displayedAllCases = useMemo(() => {
+    if (!allAiResult) return baseFiltered
+    return applyAiOrder(baseFiltered, allAiResult.order)
+  }, [baseFiltered, allAiResult])
+
+  const activeListCount =
+    activeTab === 'all' ? baseFiltered.length : rankedRows.length
 
   async function handleAiSort() {
-    if (aiLoading || rankedAreaCases.length === 0) return
+    const tab = activeTab
+    if (aiLoading || activeListCount === 0 || !aiAvail.available) return
     setAiLoading(true)
-    setAiFallback(false)
-    const res = await rankWithAI({
-      task: 'rank-cases',
-      caseItem: studentData,
-      students: rankedAreaCases.slice(0, AI_CANDIDATE_LIMIT),
-    })
-    setAiLoading(false)
-    if (!res) {
-      setAiFallback(true)
-      return
+    setAiSlow(false)
+    setAiFallbackByTab((prev) => ({ ...prev, [tab]: '' }))
+
+    if (slowTimerRef.current) clearTimeout(slowTimerRef.current)
+    slowTimerRef.current = setTimeout(() => {
+      setAiSlow(true)
+    }, SLOW_DELAY_MS)
+
+    try {
+      const candidates =
+        tab === 'all'
+          ? baseFiltered.slice(0, AI_CANDIDATE_LIMIT).map((item) => ({
+              ...item,
+              distanceKm:
+                scoreCase(item, studentData, now, profile?.city).distanceKm ?? 0,
+            }))
+          : rankedRows.slice(0, AI_CANDIDATE_LIMIT).map(({ caseItem, match }) => ({
+              ...caseItem,
+              distanceKm: match.distanceKm ?? 0,
+            }))
+
+      const res = await rankWithAI({
+        task: 'rank-cases',
+        caseItem: studentData || { serviceAreas: [], requiredCaseTypes: [] },
+        students: candidates,
+      })
+
+      if (!res?.order) {
+        setAiFallbackByTab((prev) => ({
+          ...prev,
+          [tab]: aiFallbackMessage(res?.errorType),
+        }))
+        return
+      }
+      setAiResultByTab((prev) => ({ ...prev, [tab]: res }))
+    } finally {
+      if (slowTimerRef.current) {
+        clearTimeout(slowTimerRef.current)
+        slowTimerRef.current = null
+      }
+      setAiSlow(false)
+      setAiLoading(false)
     }
-    setAiResult(res)
   }
 
-  function renderCase(item, reason = '') {
+  function handleRevertAi(tab) {
+    setAiResultByTab((prev) => ({ ...prev, [tab]: null }))
+    setAiFallbackByTab((prev) => ({ ...prev, [tab]: '' }))
+  }
+
+  function renderCase(item, reason = '', isAiReason = false) {
     const reqStatus = requestStatusByCase[item.id] || ''
     return (
       <div key={item.id}>
@@ -221,22 +308,41 @@ export default function CasesFeed() {
           isRequested={reqStatus === 'pending' || reqStatus === 'accepted'}
           requestStatus={reqStatus}
         />
-        {reason && (
-          <p className="mt-1 line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
-            {reason}
-          </p>
-        )}
+        {reason &&
+          (isAiReason ? (
+            <p className="mt-1 inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-body">
+              <Sparkles
+                size={12}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="shrink-0 text-brand-500"
+              />
+              <span className="truncate">{reason}</span>
+            </p>
+          ) : (
+            <p className="mt-1 line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
+              {reason}
+            </p>
+          ))}
       </div>
     )
   }
 
-  const showAiButton =
-    activeTab === 'matched' &&
-    hasAreas &&
-    !loading &&
-    rankedAreaCases.length > 0 &&
-    aiEnabled() &&
-    !isTaskUnsupported('rank-cases')
+  function distanceReason(match) {
+    const dist = formatDistance(match?.distanceKm)
+    return dist ? `على بعد ${dist}` : ''
+  }
+
+  const showAiButton = aiEnabled() && !isTaskUnsupported('rank-cases')
+  const aiButtonDisabled = loading || activeListCount === 0 || aiLoading || !aiAvail.available
+  const activeFallback = aiFallbackByTab[activeTab]
+
+  const nearestDist = formatDistance(nearest?.match?.distanceKm)
+  const nearestLine = nearest
+    ? nearestDist
+      ? `مفيش حالات قريبة منك دلوقتي، أقرب حالة "${nearest.caseItem.title}" على بعد ${nearestDist}`
+      : `مفيش حالات قريبة منك دلوقتي، أقرب حالة "${nearest.caseItem.title}"`
+    : ''
 
   return (
     <AppShell>
@@ -285,18 +391,44 @@ export default function CasesFeed() {
           </div>
 
           {showAiButton && (
-            <button
-              type="button"
-              disabled={aiLoading}
-              aria-busy={aiLoading || undefined}
+            <AiButton
+              label={AI_LABELS.feedButton}
+              running={aiLoading}
+              disabled={aiButtonDisabled}
+              title={activeListCount === 0 ? 'مفيش حالات نرتّبها دلوقتي' : undefined}
               onClick={handleAiSort}
-              className="inline-flex h-9 min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              {aiLoading && <Spinner size={16} />}
-              <span>رتّب بالذكاء الاصطناعي</span>
-            </button>
+            />
           )}
         </div>
+
+        <AiProgress running={aiLoading} />
+
+        {aiLoading && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-xs leading-[1.6] font-medium text-muted"
+          >
+            {aiSlow
+              ? `${AI_LABELS.feedStatus} ${AI_LABELS.slowClause}`
+              : AI_LABELS.feedStatus}
+          </p>
+        )}
+
+        {!loading && activeListCount === 0 && (
+          <p className="text-xs leading-[1.6] font-medium text-muted">
+            مفيش اقتراحات دلوقتي
+          </p>
+        )}
+
+        {activeFallback && (
+          <p
+            role="status"
+            className="text-xs leading-[1.6] font-medium text-muted"
+          >
+            {activeFallback}
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -370,35 +502,27 @@ export default function CasesFeed() {
             <CaseCardSkeleton />
             <CaseCardSkeleton />
           </div>
-        ) : activeTab === 'matched' && !hasAreas ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-              <MapPin size={24} strokeWidth={1.75} aria-hidden="true" />
-            </div>
-            <p className="text-base font-semibold text-ink">
-              محددتش مناطق خدمتك لسه
-            </p>
-            <p className="text-sm leading-[1.7] text-muted">
-              ضف مناطق خدمتك عشان نرتبلك الحالات القريبة منك.
-            </p>
-            <Link
-              to="/account"
-              className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              عدّل المناطق
-            </Link>
-          </div>
         ) : cases.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <p className="text-base font-semibold text-ink">
-              لسه مفيش حالات متاحة. ارجع بعد شوية.
+              {activeTab === 'matched'
+                ? 'مفيش حالات لسه.'
+                : 'لسه مفيش حالات متاحة. ارجع بعد شوية.'}
             </p>
+            {activeTab === 'matched' && role === 'patient' && (
+              <Link
+                to="/cases/new"
+                className="mt-2 inline-flex h-11 min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              >
+                انشر حالة
+              </Link>
+            )}
           </div>
         ) : activeTab === 'all' ? (
-          baseFiltered.length === 0 ? (
+          displayedAllCases.length === 0 ? (
             <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
                 <Search size={24} strokeWidth={1.75} aria-hidden="true" />
@@ -412,7 +536,38 @@ export default function CasesFeed() {
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              {baseFiltered.map((item) => renderCase(item))}
+              {allAiResult && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[13px] font-semibold text-brand-800 text-start">
+                    مرتّبة بالذكاء الاصطناعي
+                  </h2>
+                  <AiBadge />
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleRevertAi('all')}
+                    className="h-9 min-h-9 px-2 text-sm text-brand-700"
+                  >
+                    {AI_LABELS.revert}
+                  </Button>
+                </div>
+              )}
+
+              <div
+                className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''} ${
+                  allAiResult ? 'ai-rise' : ''
+                }`}
+              >
+                {displayedAllCases.map((item) => {
+                  const aiReason = allAiResult?.reasons?.[String(item.id)] || ''
+                  return renderCase(item, aiReason, Boolean(aiReason))
+                })}
+              </div>
+
+              {allAiResult && (
+                <p className="text-xs leading-[1.6] font-medium text-muted">
+                  {AI_LABELS.honesty}
+                </p>
+              )}
 
               {hasMore && (
                 <div className="flex justify-center pt-2">
@@ -427,7 +582,7 @@ export default function CasesFeed() {
               )}
             </div>
           )
-        ) : rankedAreaCases.length === 0 ? (
+        ) : rankedRows.length === 0 ? (
           <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
               <Search size={24} strokeWidth={1.75} aria-hidden="true" />
@@ -443,46 +598,63 @@ export default function CasesFeed() {
           </div>
         ) : (
           <div className="flex flex-col">
-            {topCases.length > 0 && (
+            {!nearby && nearestLine && (
+              <p className="mb-2 text-xs leading-[1.6] font-medium text-muted">
+                {nearestLine}
+              </p>
+            )}
+
+            {topRows.length > 0 && (
               <>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h2 className="text-[13px] font-semibold text-brand-800 text-start">
-                    مناسب ليك
+                    {matchedAiResult ? 'مرتّبة بالذكاء الاصطناعي' : 'الأقرب لك'}
                   </h2>
-                  {aiResult && (
-                    <span className="inline-flex h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
-                      اقتراح ذكاء اصطناعي
-                    </span>
+                  {matchedAiResult && <AiBadge />}
+                  {matchedAiResult && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => handleRevertAi('matched')}
+                      className="h-9 min-h-9 px-2 text-sm text-brand-700"
+                    >
+                      {AI_LABELS.revert}
+                    </Button>
                   )}
                 </div>
 
-                {aiFallback && (
-                  <p
-                    role="status"
-                    className="mb-2 text-xs leading-[1.6] font-medium text-muted"
-                  >
-                    الاقتراح الذكي مش متاح دلوقتي، دي الترتيب العادي
+                <div
+                  className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''} ${
+                    matchedAiResult ? 'ai-rise' : ''
+                  }`}
+                >
+                  {topRows.map(({ caseItem, match }) => {
+                    const aiReason =
+                      matchedAiResult?.reasons?.[String(caseItem.id)] || ''
+                    return renderCase(
+                      caseItem,
+                      aiReason || distanceReason(match),
+                      Boolean(aiReason)
+                    )
+                  })}
+                </div>
+
+                {matchedAiResult && (
+                  <p className="mt-2 text-xs leading-[1.6] font-medium text-muted">
+                    {AI_LABELS.honesty}
                   </p>
                 )}
-
-                <div className="flex flex-col gap-4">
-                  {topCases.map((item) =>
-                    renderCase(
-                      item,
-                      aiResult?.reasons?.[String(item.id)] || ''
-                    )
-                  )}
-                </div>
               </>
             )}
 
-            {restCases.length > 0 && (
+            {restRows.length > 0 && (
               <>
                 <h2 className="mt-6 mb-2 border-t border-line pt-4 text-[13px] font-semibold text-muted text-start">
                   باقي الحالات
                 </h2>
-                <div className="flex flex-col gap-4">
-                  {restCases.map((item) => renderCase(item))}
+                <div className={`flex flex-col gap-4 ${aiLoading ? 'opacity-60' : ''}`}>
+                  {restRows.map(({ caseItem, match }) =>
+                    renderCase(caseItem, distanceReason(match), false)
+                  )}
                 </div>
               </>
             )}

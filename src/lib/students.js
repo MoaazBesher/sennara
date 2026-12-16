@@ -35,6 +35,20 @@ export async function listStudentsForPlace(city, area) {
   snaps.forEach((snap) =>
     snap.docs.forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }))
   )
+
+  // If few or no exact-place students exist, load a bounded page of profiles so
+  // distance-based matching can still suggest the nearest student.
+  if (byId.size < PANEL_LIMIT) {
+    const fallbackSnap = await getDocs(
+      query(collection(db, 'studentProfiles'), limit(PANEL_LIMIT))
+    )
+    fallbackSnap.docs.forEach((d) => {
+      if (!byId.has(d.id)) {
+        byId.set(d.id, { id: d.id, ...d.data() })
+      }
+    })
+  }
+
   return [...byId.values()]
 }
 

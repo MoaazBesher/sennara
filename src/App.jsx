@@ -11,6 +11,8 @@ import Landing from './pages/Landing'
 import Login from './pages/Login'
 import MyRequests from './pages/MyRequests'
 import NewCase from './pages/NewCase'
+import OfferEditor from './pages/OfferEditor'
+import Offers from './pages/Offers'
 import PublicProfile from './pages/PublicProfile'
 import Register from './pages/Register'
 
@@ -43,6 +45,22 @@ export default function App() {
             element={
               <ProtectedRoute allow="student">
                 <CasesFeed />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/offer"
+            element={
+              <ProtectedRoute allow="student">
+                <OfferEditor />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/offers"
+            element={
+              <ProtectedRoute>
+                <Offers />
               </ProtectedRoute>
             }
           />

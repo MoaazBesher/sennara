@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromCache,
   getDocs,
   query,
   runTransaction,
@@ -19,14 +20,30 @@ function toMillis(ts) {
   return new Date(ts).getTime() || 0
 }
 
+export async function getCachedCaseById(caseId) {
+  try {
+    const snap = await getDocFromCache(doc(db, 'cases', caseId))
+    return snap.exists() ? { id: snap.id, ...snap.data() } : null
+  } catch {
+    return null
+  }
+}
+
 export async function getCaseById(caseId) {
   const snap = await getDoc(doc(db, 'cases', caseId))
   return snap.exists() ? { id: snap.id, ...snap.data() } : null
 }
 
 export async function getCasePrivate(caseId) {
-  const snap = await getDoc(doc(db, 'casePrivate', caseId))
-  return snap.exists() ? snap.data() : null
+  try {
+    const snap = await getDoc(doc(db, 'casePrivate', caseId))
+    return snap.exists() ? snap.data() : null
+  } catch (err) {
+    if (err?.code === 'permission-denied') {
+      return null
+    }
+    throw err
+  }
 }
 
 export async function getStudentRequestForCase(caseId, studentId) {
@@ -106,6 +123,46 @@ export async function sendCaseRequest({
       console.error('Failed to increment requestCount:', err)
     }
   }
+}
+
+// Patient-initiated request from a student's offer. Uses one setDoc and does
+// not touch cases.requestCount or cases.updatedAt (rules only allow the
+// student's own write to bump requestCount).
+export async function openRequestFromOffer({
+  caseItem,
+  student,
+  message = '',
+}) {
+  const studentId = student?.uid || student?.id || student?.studentId
+  if (!caseItem?.id || !caseItem?.patientId || !studentId) {
+    throw new Error('case-missing')
+  }
+
+  const requestId = `${caseItem.id}_${studentId}`
+  const requestRef = doc(db, 'caseRequests', requestId)
+  const existingSnap = await getDoc(requestRef)
+  if (existingSnap.exists()) {
+    throw new Error('already-exists')
+  }
+
+  const trimmedMessage = String(message || '').trim().slice(0, 300)
+
+  await setDoc(requestRef, {
+    caseId: caseItem.id,
+    patientId: caseItem.patientId,
+    studentId,
+    studentName: student.name || '',
+    studentFaculty: student.university
+      ? `${student.faculty} - ${student.university}`
+      : student.faculty || '',
+    studentYear: Number(student.year || 1),
+    message: trimmedMessage,
+    status: 'pending',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+
+  return requestId
 }
 
 // casePrivate is never read here on purpose. A missing document is not an empty

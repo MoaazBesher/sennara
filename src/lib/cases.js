@@ -13,6 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from './firebase'
+import { roundPoint } from './geo'
 
 const PAGE_SIZE = 12
 const MAX_TOTAL_PHOTO_CHARS = 400000
@@ -25,6 +26,7 @@ export async function createCase({
   photos = [],
   city,
   area,
+  geo = null,
   revealContact,
   patientName,
   patientPhone,
@@ -46,8 +48,9 @@ export async function createCase({
   }))
 
   const caseRef = doc(collection(db, 'cases'))
+  const roundedGeo = roundPoint(geo)
 
-  await setDoc(caseRef, {
+  const caseDoc = {
     patientId,
     caseType,
     title,
@@ -61,7 +64,12 @@ export async function createCase({
     requestCount: 0,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-  })
+  }
+  if (roundedGeo) {
+    caseDoc.geo = roundedGeo
+  }
+
+  await setDoc(caseRef, caseDoc)
 
   if (revealContact) {
     const batch = writeBatch(db)
@@ -81,6 +89,30 @@ export async function createCase({
   }
 
   return caseRef.id
+}
+
+export async function setCaseContactVisibility({
+  caseId,
+  patientId,
+  reveal,
+  patientName,
+  patientPhone,
+}) {
+  const nextReveal = Boolean(reveal)
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'cases', caseId), {
+    contactRevealed: nextReveal,
+    updatedAt: serverTimestamp(),
+  })
+  batch.set(doc(db, 'casePrivate', caseId), {
+    patientId,
+    name: patientName,
+    phone: patientPhone,
+    revealed: nextReveal,
+    revealedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+  await batch.commit()
 }
 
 export async function listMyCases(patientId) {

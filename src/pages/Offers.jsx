@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Users } from 'lucide-react'
+import AppShell from '../components/AppShell'
+import Button from '../components/Button'
+import CaseCardSkeleton from '../components/CaseCardSkeleton'
+import FormError from '../components/FormError'
+import OfferCard from '../components/OfferCard'
+import RequestFromOfferSheet from '../components/RequestFromOfferSheet'
+import { useAuth } from '../context/AuthContext'
+import { toArabicError } from '../lib/errors'
+import { cityEntry, formatDistance, isNear, pointOf } from '../lib/geo'
+import {
+  listActiveOffers,
+  sortOffersByProximityAndRating,
+} from '../lib/offers'
+
+function dedupeOffersById(list) {
+  const seen = new Set()
+  const unique = []
+  for (const item of list) {
+    const id = String(item?.id || '')
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    unique.push(item)
+  }
+  return unique
+}
+
+export default function Offers() {
+  const { profile, role } = useAuth()
+
+  const [offers, setOffers] = useState([])
+  const [cursor, setCursor] = useState(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [error, setError] = useState('')
+  const [selectedOffer, setSelectedOffer] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadInitial() {
+      setLoading(true)
+      setError('')
+      try {
+        const res = await listActiveOffers(null)
+        if (!cancelled) {
+          setOffers(dedupeOffersById(res.items))
+          setCursor(res.lastDoc)
+          setHasMore(res.hasMore)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(toArabicError(err))
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadInitial()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function handleLoadMore() {
+    if (!cursor || loadingMore) return
+    setLoadingMore(true)
+    setError('')
+    try {
+      const res = await listActiveOffers(cursor)
+      setOffers((prev) => dedupeOffersById([...prev, ...res.items]))
+      setCursor(res.lastDoc)
+      setHasMore(res.hasMore)
+    } catch (err) {
+      setError(toArabicError(err))
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
+  const viewerPoint = useMemo(() => {
+    const pinned = pointOf(profile)
+    if (pinned) return pinned
+    const city = cityEntry(profile?.city)
+    return city ? { lat: city.lat, lng: city.lng } : null
+  }, [profile])
+
+  const sortedRows = useMemo(
+    () => sortOffersByProximityAndRating(offers, viewerPoint),
+    [offers, viewerPoint]
+  )
+
+  const hasNearbyOffer = useMemo(() => {
+    if (!viewerPoint) return true
+    return sortedRows.some((row) => isNear(row.distanceKm))
+  }, [sortedRows, viewerPoint])
+
+  const nearestRow = sortedRows.length > 0 ? sortedRows[0] : null
+  const nearestDistance = formatDistance(nearestRow?.distanceKm)
+  const showOnlyNearest =
+    Boolean(viewerPoint) &&
+    sortedRows.length > 0 &&
+    !hasNearbyOffer &&
+    nearestRow?.distanceKm !== null
+
+  const onRequestHandler =
+    role === 'patient' ? (offer) => setSelectedOffer(offer) : undefined
+
+  return (
+    <AppShell>
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl leading-[1.35] font-bold text-ink text-start">
+          الطلبة المتاحين
+        </h1>
+
+        <FormError message={error} />
+
+        {loading ? (
+          <div className="flex flex-col gap-4">
+            <CaseCardSkeleton />
+            <CaseCardSkeleton />
+            <CaseCardSkeleton />
+          </div>
+        ) : sortedRows.length === 0 ? (
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <Users size={24} strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <p className="text-base font-semibold text-ink">
+              مفيش طلبة متاحين دلوقتي. أول ما حد ينشر عرضه هيظهر هنا.
+            </p>
+            <Button variant="secondary" disabled>
+              رتبلي الأقرب
+            </Button>
+          </div>
+        ) : showOnlyNearest ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm leading-[1.7] text-muted text-start">
+              مفيش طلبة قريبين منك دلوقتي، أقرب حد{' '}
+              {nearestRow.offer.student?.name || 'طالب'} على بعد{' '}
+              {nearestDistance}.
+            </p>
+            <OfferCard
+              offer={nearestRow.offer}
+              distanceKm={nearestRow.distanceKm}
+              onRequest={onRequestHandler}
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {sortedRows.map((row) => (
+              <OfferCard
+                key={row.offer.id}
+                offer={row.offer}
+                distanceKm={row.distanceKm}
+                onRequest={onRequestHandler}
+              />
+            ))}
+
+            {hasMore && (
+              <div className="pt-2">
+                <Button
+                  variant="secondary"
+                  loading={loadingMore}
+                  onClick={handleLoadMore}
+                  className="w-full"
+                >
+                  عرض المزيد
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <RequestFromOfferSheet
+        open={Boolean(selectedOffer)}
+        offer={selectedOffer}
+        onClose={() => setSelectedOffer(null)}
+      />
+    </AppShell>
+  )
+}

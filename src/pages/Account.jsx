@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import AvatarPicker from '../components/AvatarPicker'
@@ -10,6 +11,8 @@ import TextField from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
 import { CITIES } from '../lib/constants'
 import { toArabicError } from '../lib/errors'
+import { db } from '../lib/firebase'
+import { roundPoint } from '../lib/geo'
 
 const PHONE_REGEX = /^\+[1-9][0-9]{7,14}$/
 
@@ -24,7 +27,7 @@ const STUDY_YEARS = [
 
 export default function Account() {
   const navigate = useNavigate()
-  const { profile, studentProfile, role, signOut, saveProfile } = useAuth()
+  const { user, profile, studentProfile, role, signOut, saveProfile, refreshProfile } = useAuth()
   const bioId = useId()
   const bioMessageId = `${bioId}-message`
 
@@ -63,6 +66,8 @@ export default function Account() {
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [geoSaved, setGeoSaved] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
@@ -182,6 +187,41 @@ export default function Account() {
     }
   }
 
+  function handleLocate() {
+    if (locating || !user?.uid || !navigator.geolocation) return
+    setLocating(true)
+    setGeoSaved(false)
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const rounded = roundPoint({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        })
+        if (!rounded) {
+          setLocating(false)
+          return
+        }
+        try {
+          const targetCollection = role === 'student' ? 'studentProfiles' : 'users'
+          await updateDoc(doc(db, targetCollection, user.uid), {
+            geo: rounded,
+            updatedAt: serverTimestamp(),
+          })
+          await refreshProfile()
+          setGeoSaved(true)
+        } catch {
+          // Silent on failure, city table remains the fallback
+        } finally {
+          setLocating(false)
+        }
+      },
+      () => {
+        setLocating(false)
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    )
+  }
+
   async function handleSignOut() {
     setSigningOut(true)
     try {
@@ -276,6 +316,23 @@ export default function Account() {
                 disabled={saving}
               />
             )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                loading={locating}
+                disabled={saving}
+                onClick={handleLocate}
+              >
+                استخدم موقعي
+              </Button>
+              {geoSaved && (
+                <span className="text-xs leading-[1.6] font-medium text-muted">
+                  تم تحديد موقعك
+                </span>
+              )}
+            </div>
 
             <div className="flex flex-col gap-1">
               <label

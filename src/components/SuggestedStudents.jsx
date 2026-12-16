@@ -1,46 +1,73 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Users } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Sparkles, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { aiEnabled, isTaskUnsupported, rankWithAI } from '../lib/ai'
-import { matchReasons, sortStudentsForCase } from '../lib/match'
+import {
+  AI_LABELS,
+  aiEnabled,
+  aiFallbackMessage,
+  aiStatus,
+  applyAiOrder,
+  isTaskUnsupported,
+  rankWithAI,
+  subscribeAiStatus,
+} from '../lib/ai'
+import { formatDistance } from '../lib/geo'
+import { hasNearby, matchReasons, nearestRow, rankStudents } from '../lib/match'
 import { listStudentsForPlace } from '../lib/students'
+import AiBadge from './AiBadge'
+import AiButton from './AiButton'
+import AiProgress from './AiProgress'
 import Avatar from './Avatar'
-import Spinner from './Spinner'
+import Button from './Button'
 import StarRating from './StarRating'
 
 const DISPLAY_LIMIT = 5
 const AI_CANDIDATE_LIMIT = 8
+const SLOW_DELAY_MS = 4000
 
 export default function SuggestedStudents({ caseItem }) {
-  const [students, setStudents] = useState([])
+  const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [aiLoading, setAiLoading] = useState(false)
+  const [aiSlow, setAiSlow] = useState(false)
   const [aiResult, setAiResult] = useState(null)
-  const [aiFallback, setAiFallback] = useState(false)
+  const [aiFallback, setAiFallback] = useState('')
+  const [aiAvail, setAiAvail] = useState(() => aiStatus())
+  const slowTimerRef = useRef(null)
+
+  useEffect(() => {
+    return subscribeAiStatus(setAiAvail)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (slowTimerRef.current) clearTimeout(slowTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
 
     async function load() {
       if (!caseItem?.city) {
-        setStudents([])
+        setRows([])
         setLoading(false)
         return
       }
       setLoading(true)
       setAiResult(null)
-      setAiFallback(false)
+      setAiFallback('')
       try {
         const list = await listStudentsForPlace(caseItem.city, caseItem.area)
         if (!cancelled) {
-          setStudents(sortStudentsForCase(list))
+          setRows(rankStudents(list, caseItem))
         }
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Failed to load suggested students:', err)
         }
         if (!cancelled) {
-          setStudents([])
+          setRows([])
         }
       } finally {
         if (!cancelled) {
@@ -53,41 +80,74 @@ export default function SuggestedStudents({ caseItem }) {
     return () => {
       cancelled = true
     }
-  }, [caseItem?.id, caseItem?.city, caseItem?.area])
+  }, [caseItem])
 
-  const displayedStudents = useMemo(() => {
-    if (!aiResult) {
-      return students.slice(0, DISPLAY_LIMIT)
+  const nearby = useMemo(() => hasNearby(rows), [rows])
+  const nearest = useMemo(() => nearestRow(rows), [rows])
+
+  const displayedRows = useMemo(() => {
+    if (rows.length === 0) return []
+    if (!nearby) {
+      return nearest ? [nearest] : []
     }
-    const byId = new Map(students.map((s) => [String(s.id || s.uid), s]))
-    const reordered = aiResult.order
-      .map((id) => byId.get(id))
-      .filter(Boolean)
-    return reordered.slice(0, DISPLAY_LIMIT)
-  }, [students, aiResult])
+    if (!aiResult) {
+      return rows.slice(0, DISPLAY_LIMIT)
+    }
+    return applyAiOrder(rows, aiResult.order).slice(0, DISPLAY_LIMIT)
+  }, [rows, nearby, nearest, aiResult])
 
   async function handleAiSuggest() {
-    if (aiLoading || students.length === 0) return
+    if (aiLoading || rows.length === 0 || !aiAvail.available) return
     setAiLoading(true)
-    setAiFallback(false)
-    const res = await rankWithAI({
-      task: 'rank',
-      caseItem,
-      students: students.slice(0, AI_CANDIDATE_LIMIT),
-    })
-    setAiLoading(false)
-    if (!res) {
-      setAiFallback(true)
-      return
+    setAiSlow(false)
+    setAiFallback('')
+
+    if (slowTimerRef.current) clearTimeout(slowTimerRef.current)
+    slowTimerRef.current = setTimeout(() => {
+      setAiSlow(true)
+    }, SLOW_DELAY_MS)
+
+    try {
+      const candidates = rows
+        .slice(0, AI_CANDIDATE_LIMIT)
+        .map(({ student, match }) => ({
+          ...student,
+          distanceKm: match.distanceKm ?? 0,
+        }))
+      const res = await rankWithAI({
+        task: 'rank',
+        caseItem,
+        students: candidates,
+      })
+      if (!res?.order) {
+        setAiFallback(aiFallbackMessage(res?.errorType))
+        return
+      }
+      setAiResult(res)
+    } finally {
+      if (slowTimerRef.current) {
+        clearTimeout(slowTimerRef.current)
+        slowTimerRef.current = null
+      }
+      setAiSlow(false)
+      setAiLoading(false)
     }
-    setAiResult(res)
   }
 
-  const showAiButton =
-    !loading &&
-    students.length > 0 &&
-    aiEnabled() &&
-    !isTaskUnsupported('rank')
+  function handleRevertAi() {
+    setAiResult(null)
+    setAiFallback('')
+  }
+
+  const showAiButton = aiEnabled() && !isTaskUnsupported('rank')
+  const aiButtonDisabled = loading || rows.length === 0 || aiLoading || !aiAvail.available
+
+  const nearestDist = formatDistance(nearest?.match?.distanceKm)
+  const nearestLine = nearest
+    ? nearestDist
+      ? `مفيش حد في منطقتك دلوقتي، أقرب حد ${nearest.student.name} على بعد ${nearestDist}`
+      : `مفيش حد في منطقتك دلوقتي، أقرب حد ${nearest.student.name}`
+    : ''
 
   return (
     <section className="flex flex-col gap-2 text-start">
@@ -96,37 +156,65 @@ export default function SuggestedStudents({ caseItem }) {
           <h2 className="text-xl leading-[1.45] font-bold text-ink">
             طلبة مناسبين
           </h2>
+          {aiResult && <AiBadge />}
           {aiResult && (
-            <span className="inline-flex h-6 items-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800">
-              اقتراح ذكاء اصطناعي
-            </span>
+            <Button
+              variant="ghost"
+              onClick={handleRevertAi}
+              className="h-9 min-h-9 px-2 text-sm text-brand-700"
+            >
+              {AI_LABELS.revert}
+            </Button>
           )}
         </div>
 
         {showAiButton && (
-          <button
-            type="button"
-            disabled={aiLoading}
-            aria-busy={aiLoading || undefined}
+          <AiButton
+            label={AI_LABELS.panelButton}
+            running={aiLoading}
+            disabled={aiButtonDisabled}
+            title={rows.length === 0 ? 'مفيش طلبة في المنطقة دي لسه' : undefined}
             onClick={handleAiSuggest}
-            className="inline-flex h-9 min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-          >
-            {aiLoading && <Spinner size={16} />}
-            <span>اقترحلي بالذكاء الاصطناعي</span>
-          </button>
+          />
         )}
       </div>
 
-      <p className="text-xs leading-[1.6] font-medium text-muted">
-        الأعلى تقييماً في منطقتك
-      </p>
+      <AiProgress running={aiLoading} />
+
+      {aiLoading ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-xs leading-[1.6] font-medium text-muted"
+        >
+          {aiSlow
+            ? `${AI_LABELS.panelStatus} ${AI_LABELS.slowClause}`
+            : AI_LABELS.panelStatus}
+        </p>
+      ) : !loading && rows.length === 0 ? (
+        <p className="text-xs leading-[1.6] font-medium text-muted">
+          مفيش اقتراحات دلوقتي
+        </p>
+      ) : aiResult ? (
+        <p className="text-xs leading-[1.6] font-medium text-muted">
+          مرتّبة بالذكاء الاصطناعي
+        </p>
+      ) : !loading && !nearby && nearest ? (
+        <p className="text-xs leading-[1.6] font-medium text-muted">
+          {nearestLine}
+        </p>
+      ) : (
+        <p className="text-xs leading-[1.6] font-medium text-muted">
+          الأقرب لك
+        </p>
+      )}
 
       {aiFallback && (
         <p
           role="status"
           className="text-xs leading-[1.6] font-medium text-muted"
         >
-          الاقتراح الذكي مش متاح دلوقتي، دي الترتيب العادي
+          {aiFallback}
         </p>
       )}
 
@@ -146,7 +234,7 @@ export default function SuggestedStudents({ caseItem }) {
             </div>
           ))}
         </div>
-      ) : displayedStudents.length === 0 ? (
+      ) : displayedRows.length === 0 ? (
         <div className="mx-auto flex max-w-sm flex-col items-center gap-2 py-8 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
             <Users size={24} strokeWidth={1.75} aria-hidden="true" />
@@ -155,47 +243,67 @@ export default function SuggestedStudents({ caseItem }) {
             مفيش طلبة في المنطقة دي لسه
           </p>
           <p className="text-sm leading-[1.7] text-muted">
-            الطلبة اللي بيضيفوا منطقتك هيظهروا هنا.
+            أول ما حد يسجل هيظهر هنا.
           </p>
         </div>
       ) : (
         <div className="flex flex-col gap-2 pt-2">
-          {displayedStudents.map((student) => {
-            const studentId = String(student.uid || student.id)
-            const aiReason = aiResult?.reasons?.[studentId]
-            const fallbackReasons = matchReasons(caseItem, student).join(' · ')
-            const reasonLine = aiReason || fallbackReasons
+          <div
+            className={`flex flex-col gap-2 ${aiLoading ? 'opacity-60' : ''} ${
+              aiResult ? 'ai-rise' : ''
+            }`}
+          >
+            {displayedRows.map(({ student, match }) => {
+              const studentId = String(student.uid || student.id)
+              const aiReason = aiResult?.reasons?.[studentId]
+              const fallbackReasons = matchReasons(caseItem, student, match).join(' · ')
 
-            return (
-              <Link
-                key={studentId}
-                to={`/u/${studentId}`}
-                className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 min-h-11 hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-              >
-                <Avatar src={student.avatar} name={student.name} size={40} />
-                <div className="min-w-0 flex-1 flex flex-col gap-0.5 text-start">
-                  <span className="truncate text-sm font-semibold text-ink">
-                    {student.name}
-                  </span>
-                  <span className="truncate text-xs leading-[1.6] font-medium text-muted">
-                    {student.faculty} · سنة {student.year}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <StarRating
-                      value={Number(student.ratingAvg || 0)}
-                      count={Number(student.ratingCount || 0)}
-                      readOnly
-                    />
-                  </div>
-                  {reasonLine && (
-                    <span className="line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
-                      {reasonLine}
+              return (
+                <Link
+                  key={studentId}
+                  to={`/u/${studentId}`}
+                  className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 min-h-11 hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                >
+                  <Avatar src={student.avatar} name={student.name} size={40} />
+                  <div className="min-w-0 flex-1 flex flex-col gap-0.5 text-start">
+                    <span className="truncate text-sm font-semibold text-ink">
+                      {student.name}
                     </span>
-                  )}
-                </div>
-              </Link>
-            )
-          })}
+                    <span className="truncate text-xs leading-[1.6] font-medium text-muted">
+                      {student.faculty} · سنة {student.year}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <StarRating
+                        value={Number(student.ratingAvg || 0)}
+                        count={Number(student.ratingCount || 0)}
+                        readOnly
+                      />
+                    </div>
+                    {aiReason ? (
+                      <span className="inline-flex items-center gap-1 line-clamp-1 text-xs leading-[1.6] font-medium text-body">
+                        <Sparkles
+                          size={12}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                          className="shrink-0 text-brand-500"
+                        />
+                        <span className="truncate">{aiReason}</span>
+                      </span>
+                    ) : fallbackReasons ? (
+                      <span className="line-clamp-1 text-xs leading-[1.6] font-medium text-muted">
+                        {fallbackReasons}
+                      </span>
+                    ) : null}
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+          {aiResult && (
+            <p className="text-xs leading-[1.6] font-medium text-muted">
+              {AI_LABELS.honesty}
+            </p>
+          )}
         </div>
       )}
     </section>

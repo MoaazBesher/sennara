@@ -1,13 +1,14 @@
-import { ClipboardList, Inbox, LayoutGrid, LogOut, MessageSquare, PlusCircle, User } from 'lucide-react'
+import { ClipboardList, Inbox, LayoutGrid, LogOut, Megaphone, MessageSquare, PlusCircle, User, Users } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Avatar from './Avatar'
 import BottomNav from './BottomNav'
 import Logo from './Logo'
-import NavRail from './NavRail'
+import TopTabs from './TopTabs'
 
 const PATIENT_NAV = [
   { to: '/dashboard', label: 'حالاتي', icon: ClipboardList },
+  { to: '/offers', label: 'الطلبة', icon: Users },
   { to: '/cases/new', label: 'حالة جديدة', icon: PlusCircle },
   { to: '/chats', label: 'محادثاتي', icon: MessageSquare },
   { to: '/account', label: 'حسابي', icon: User },
@@ -15,6 +16,7 @@ const PATIENT_NAV = [
 
 const STUDENT_NAV = [
   { to: '/cases', label: 'الحالات', icon: LayoutGrid },
+  { to: '/offer', label: 'عرضي', icon: Megaphone },
   { to: '/requests', label: 'طلباتي', icon: Inbox },
   { to: '/chats', label: 'محادثاتي', icon: MessageSquare },
   { to: '/account', label: 'حسابي', icon: User },
@@ -69,12 +71,13 @@ export default function AppShell({ children }) {
             </button>
           </div>
         </div>
+
+        <TopTabs items={navItems} />
       </header>
 
-      <div className="mx-auto w-full max-w-[1120px] px-4 py-4 pb-24 md:flex md:items-start md:gap-6 md:px-6 md:py-6 md:pb-6">
-        <NavRail items={navItems} />
-        <main className="mx-auto w-full min-w-0 max-w-[680px]">{children}</main>
-      </div>
+      <main className="mx-auto w-full max-w-[640px] px-4 py-4 pb-24 md:max-w-[680px] md:px-6 md:py-6 md:pb-6">
+        {children}
+      </main>
 
       <BottomNav items={navItems} />
     </div>
